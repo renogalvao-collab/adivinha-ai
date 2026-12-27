@@ -1,0 +1,10 @@
+{
+  "nome": "Comidas brasileiras",
+  "ordem": 2,
+  "cor": "#FF7A00",
+  "palavras": {
+    "facil": ["Brigadeiro", "Feijoada", "Pão de queijo", "Coxinha", "Churrasco", "Pastel", "Farofa", "Açaí", "Tapioca", "Pipoca", "Arroz com feijão", "Paçoca", "Guaraná", "Beijinho", "Bolo de cenoura", "Misto-quente", "Caldo de cana", "Picanha", "Pudim", "Batata frita"],
+    "media": ["Acarajé", "Moqueca", "Pamonha", "Canjica", "Vatapá", "Cuscuz", "Romeu e Julieta", "Pé de moleque", "Quindim", "Escondidinho", "Baião de dois", "Bolinho de chuva", "Torresmo", "Rapadura", "Virado à paulista", "Doce de leite", "Strogonoff", "Empadão", "Caipirinha", "Tutu de feijão"],
+    "dificil": ["Tacacá", "Pato no tucupi", "Barreado", "Buchada de bode", "Sarapatel", "Bobó de camarão", "Arroz carreteiro", "Cartola", "Bolo de rolo", "Maniçoba", "Caruru", "Galinhada com pequi", "Cajuzinho", "Arroz de cuxá", "Bolo Souza Leão", "Queijo coalho", "Sagu", "Cuca de banana", "Mocotó", "Xinxim de galinha"]
+  }
+}

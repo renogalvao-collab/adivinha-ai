@@ -1,0 +1,10 @@
+{
+  "nome": "Animais",
+  "ordem": 1,
+  "cor": "#00B37E",
+  "palavras": {
+    "facil": ["Cachorro", "Gato", "Elefante", "Girafa", "Macaco", "Leão", "Galinha", "Vaca", "Cavalo", "Porco", "Cobra", "Jacaré", "Tartaruga", "Coelho", "Pinguim", "Tubarão", "Sapo", "Borboleta", "Zebra", "Papagaio"],
+    "media": ["Capivara", "Onça-pintada", "Tucano", "Bicho-preguiça", "Tamanduá", "Tatu", "Arara-azul", "Canguru", "Camelo", "Hipopótamo", "Polvo", "Caranguejo", "Morcego", "Avestruz", "Pavão", "Urubu", "Vaga-lume", "Escorpião", "Golfinho", "Lagartixa"],
+    "dificil": ["Lobo-guará", "Boto-cor-de-rosa", "Mico-leão-dourado", "Quati", "Ornitorrinco", "Louva-a-deus", "Peixe-boi", "Anta", "Jiboia", "Piranha", "Tatu-bola", "Suricato", "Diabo-da-tasmânia", "Caramujo", "Bem-te-vi", "Quero-quero", "Pirarucu", "Seriema", "Gambá", "Axolote"]
+  }
+}
