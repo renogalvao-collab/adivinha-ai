@@ -58,6 +58,12 @@ export function Rodada({ nome, inclinar, negado, novaPalavra, aoTerminar, aoSair
     efeito(m)
   }, [])
 
+  /** A palavra que ficou na tela sem resposta também entra no total. */
+  const encerrar = useCallback(() => {
+    const e = v.current
+    aoTerminar(e.aviso || !e.palavra ? e.registros : [...e.registros, { palavra: e.palavra, resultado: 'tempo', naTela: true }])
+  }, [aoTerminar])
+
   const contar = useCallback(() => {
     if (v.current.fase !== 'posicionar') return
     calibragem.current = []
@@ -132,7 +138,7 @@ export function Rodada({ nome, inclinar, negado, novaPalavra, aoTerminar, aoSair
         e.fim = true
         clearInterval(t)
         efeito('fim')
-        aoTerminar(e.aviso ? e.registros : [...e.registros, { palavra: e.palavra, resultado: 'tempo', naTela: true }])
+        encerrar()
         return
       }
       if (s !== segundoAntes && s <= 5) efeito('relogio')
@@ -140,7 +146,7 @@ export function Rodada({ nome, inclinar, negado, novaPalavra, aoTerminar, aoSair
       if (e.aviso && agora - e.avisoDesde > TEMPO_AVISO && (porToque || detector.current.armado)) proxima()
     }, 50)
     return () => clearInterval(t)
-  }, [fase, porToque, proxima, aoTerminar])
+  }, [fase, porToque, proxima, encerrar])
 
   const { acertos } = contarPalavras(registros)
   const textoAcertos = `${acertos} ${acertos === 1 ? 'acerto' : 'acertos'}`
@@ -173,7 +179,7 @@ export function Rodada({ nome, inclinar, negado, novaPalavra, aoTerminar, aoSair
         <div className="posicionar"><TextoGigante>Pausa</TextoGigante></div>
         <p className="instrucao">Faltam {segundos} segundos.</p>
         <div className="linha-botoes">
-          <Botao tipo="leve" onClick={() => aoTerminar(v.current.registros)}>Encerrar rodada</Botao>
+          <Botao tipo="leve" onClick={() => encerrar()}>Encerrar rodada</Botao>
           <Botao onClick={() => mudarFase('posicionar')}>Continuar</Botao>
         </div>
       </Palco>
