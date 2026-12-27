@@ -76,11 +76,12 @@ ul, ol { list-style: none; }
 }
 .letreiro::after { inset: 8px; border-color: var(--creme); animation-delay: -450ms; }
 @keyframes lampadas { 0% { opacity: 1; } 50% { opacity: 0; } }
-.letreiro h1 { font: 400 min(21vw, 88px)/0.95 var(--placa); }
-.letreiro h1 span { display: block; white-space: nowrap; }
+.letreiro h1 { container-type: inline-size; font: 400 1rem/1 var(--placa); }
+/* Cada palavra do nome ocupa a largura do letreiro, seja curta ou comprida. */
+.letreiro h1 span { display: block; white-space: nowrap; font-size: min(calc(130cqi / var(--letras)), 120px); }
 .letreiro i { display: inline-block; font-style: normal; }
-.dica { color: var(--canario); }
-.doida { color: #ff5a78; }
+.reta { color: var(--canario); }
+.torta { padding-top: 0.12em; color: #ff5a78; }
 
 /* Telas de cardápio */
 .tela {
@@ -212,7 +213,7 @@ ul, ol { list-style: none; }
 @media (max-height: 340px) { .palco-acerto > .icone, .palco-pulo > .icone { font-size: 110px; } .aviso { font-size: 72px; } .numero { font-size: 190px; } }
 @media (orientation: landscape) and (max-height: 500px) {
   .inicio { flex-direction: row; }
-  .letreiro h1 { font-size: 11vw; }
+  .letreiro { padding: 30px 26px; }
   .topo { min-height: 60px; padding-top: 8px; padding-bottom: 8px; }
   .rodape { padding-top: 8px; padding-bottom: 8px; }
 }

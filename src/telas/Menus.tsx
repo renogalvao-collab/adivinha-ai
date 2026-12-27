@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type CSSProperties } from 'react'
 import { NOME_JOGO } from '../config'
 import { DIFICULDADES, TEMAS, type Dificuldade } from '../dados/temas'
 import type { Ajustes } from '../aparelho/guardar'
@@ -15,7 +15,7 @@ export function Inicio({ temPartida, aoJogar, aoContinuar, aoTutorial, aoAjustes
       <div className="letreiro">
         <h1 aria-label={NOME_JOGO}>
           {palavras.map((p, i) => (
-            <span key={i} aria-hidden="true" className={i % 2 ? 'doida' : 'dica'}>
+            <span key={i} aria-hidden="true" className={i % 2 ? 'torta' : 'reta'} style={{ '--letras': Math.max(p.length, 4) } as CSSProperties}>
               {[...p].map((l, j) => <i key={j} style={i % 2 ? { rotate: `${GIROS[j % GIROS.length]}deg` } : undefined}>{l}</i>)}
             </span>
           ))}

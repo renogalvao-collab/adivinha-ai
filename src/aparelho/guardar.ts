@@ -1,4 +1,4 @@
-const PREFIXO = 'dica-doida:'
+const PREFIXO = 'adivinha-ai:'
 
 export function ler<T>(nome: string, padrao: T): T {
   try {

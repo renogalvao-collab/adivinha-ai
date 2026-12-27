@@ -1,4 +1,4 @@
-# Dica Doida (nome provisório)
+# Adivinha Aí!
 
 Jogo de festa: celular na testa, a turma dá as dicas. Funciona sem internet depois da primeira abertura.
 
