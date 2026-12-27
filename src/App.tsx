@@ -9,11 +9,11 @@ import { montarBaralho, sortear, type Usadas } from './logica/sorteio'
 import { acabou, confirmarRodada, daVez, type Partida } from './logica/partida'
 import type { Registro } from './logica/contagem'
 import { Rodada } from './telas/Rodada'
-import { AjustesTela, Inicio, Jogadores, nomear, Placar, PREPARO_PADRAO, ResultadoTela, Temas, Tutorial, Vez, type Preparo } from './telas/Menus'
+import { AjustesTela, Inicio, Jogadores, Modos, nomear, Placar, PREPARO_PADRAO, ResultadoTela, Temas, Tutorial, Vez, type Preparo } from './telas/Menus'
 
-type NomeTela = 'inicio' | 'tutorial' | 'ajustes' | 'jogadores' | 'temas' | 'vez' | 'rodada' | 'resultado' | 'placar'
+type NomeTela = 'inicio' | 'tutorial' | 'ajustes' | 'modos' | 'jogadores' | 'temas' | 'vez' | 'rodada' | 'resultado' | 'placar'
 /** Para onde vai o botão "voltar" do Android. Ausente = fica onde está. */
-const VOLTAR: Partial<Record<NomeTela, NomeTela>> = { tutorial: 'inicio', ajustes: 'inicio', jogadores: 'inicio', temas: 'jogadores', vez: 'inicio', placar: 'inicio', rodada: 'vez' }
+const VOLTAR: Partial<Record<NomeTela, NomeTela>> = { tutorial: 'inicio', ajustes: 'inicio', modos: 'inicio', jogadores: 'modos', temas: 'jogadores', vez: 'inicio', placar: 'inicio', rodada: 'vez' }
 
 export function App() {
   const [tela, setTela] = useState<NomeTela>('inicio')
@@ -63,10 +63,10 @@ export function App() {
 
   const comecarPartida = () => {
     setPartida({
-      tipo: preparo.tipo,
+      modo: preparo.modo, tipo: preparo.tipo,
       participantes: nomear(preparo.tipo === 'individual' ? preparo.individual : preparo.equipes, preparo.tipo),
       temas: preparo.temas, dificuldades: preparo.dificuldades, rodadas: preparo.rodadas, duracao: ajustes.duracao,
-      vez: 0, placar: {}, pendente: null,
+      vez: 0, placar: {}, pendente: null, historico: [],
     })
     setTela('vez')
   }
@@ -79,7 +79,9 @@ export function App() {
     case 'ajustes':
       return <AjustesTela ajustes={ajustes} aoMudar={setAjustes} aoVoltar={() => setTela('inicio')} />
     case 'jogadores':
-      return <Jogadores preparo={preparo} aoMudar={setPreparo} aoVoltar={() => setTela('inicio')} aoSeguir={() => setTela('temas')} />
+      return <Jogadores preparo={preparo} aoMudar={setPreparo} aoVoltar={() => setTela('modos')} aoSeguir={() => setTela('temas')} />
+    case 'modos':
+      return <Modos aoVoltar={() => setTela('inicio')} aoEscolher={(modo) => { setPreparo({ ...preparo, modo }); setTela('jogadores') }} />
     case 'temas':
       return <Temas preparo={preparo} aoMudar={setPreparo} aoVoltar={() => setTela('jogadores')} aoSeguir={comecarPartida} />
   }
@@ -88,17 +90,17 @@ export function App() {
       case 'vez':
         return <Vez partida={partida} aoVoltar={() => setTela('inicio')} aoComecar={() => { void entrarNoPalco(); setTela('rodada') }} />
       case 'rodada':
-        return <Rodada duracao={partida.duracao ?? DURACOES[0]} nome={daVez(partida).nome} inclinar={ajustes.controle === 'inclinar' && sensorLiberado} negado={ajustes.controle === 'inclinar' && !sensorLiberado} novaPalavra={novaPalavra} aoTerminar={terminarRodada} aoSair={() => setTela('vez')} />
+        return <Rodada caos={partida.modo === 'caos'} duracao={partida.duracao ?? DURACOES[0]} nome={daVez(partida).nome} inclinar={ajustes.controle === 'inclinar' && sensorLiberado} negado={ajustes.controle === 'inclinar' && !sensorLiberado} novaPalavra={novaPalavra} aoTerminar={terminarRodada} aoSair={() => setTela('vez')} />
       case 'resultado':
-        return <ResultadoTela partida={partida} aoCorrigir={(pendente) => setPartida({ ...partida, pendente })} aoConfirmar={(rodada) => { setPartida(confirmarRodada(partida, rodada)); setTela('placar') }} />
+        return <ResultadoTela partida={partida} aoCorrigir={(pendente) => setPartida({ ...partida, pendente })} aoConfirmar={() => { setPartida(confirmarRodada(partida, partida.pendente ?? [])); setTela('placar') }} />
       case 'placar':
-        return <Placar partida={partida} aoSeguir={() => setTela('vez')} aoInicio={() => setTela('inicio')} aoRevanche={() => { setPartida({ ...partida, duracao: ajustes.duracao, vez: 0, placar: {}, pendente: null }); setTela('vez') }} />
+        return <Placar partida={partida} aoSeguir={() => setTela('vez')} aoInicio={() => setTela('inicio')} aoRevanche={() => { setPartida({ ...partida, duracao: ajustes.duracao, vez: 0, placar: {}, pendente: null, historico: [] }); setTela('vez') }} />
     }
   }
   return (
     <Inicio
       temPartida={emAndamento}
-      aoJogar={() => { liberarSensor(); depoisDoTutorial.current = 'jogadores'; setTela(viuTutorial ? 'jogadores' : 'tutorial') }}
+      aoJogar={() => { liberarSensor(); depoisDoTutorial.current = 'modos'; setTela(viuTutorial ? 'modos' : 'tutorial') }}
       aoContinuar={() => { liberarSensor(); setTela(partida?.pendente ? 'resultado' : 'vez') }}
       aoTutorial={() => { depoisDoTutorial.current = 'inicio'; setTela('tutorial') }}
       aoAjustes={() => setTela('ajustes')}

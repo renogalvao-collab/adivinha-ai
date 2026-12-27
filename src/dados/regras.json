@@ -1,0 +1,10 @@
+[
+  { "id": "livre", "nome": "Livre", "explicacao": "Vale falar tudo, menos a palavra", "chance": 40, "cor": "#FFD400", "texto": "#1A0B3B", "icone": "balao" },
+  { "id": "mimica", "nome": "Só mímica", "explicacao": "Boca fechada, só gestos", "chance": 9, "cor": "#1F3BFF", "texto": "#FFFFFF", "icone": "mao" },
+  { "id": "sons", "nome": "Só sons", "explicacao": "Barulhos sim, palavras não", "chance": 9, "cor": "#19CFE3", "texto": "#1A0B3B", "icone": "som" },
+  { "id": "uma-palavra", "nome": "Uma palavra cada", "explicacao": "Cada pessoa diz uma palavra só", "chance": 9, "cor": "#FFFFFF", "texto": "#1A0B3B", "icone": "um" },
+  { "id": "perguntas", "nome": "Só perguntas", "explicacao": "Toda dica tem que ser uma pergunta", "chance": 9, "cor": "#7A2FF2", "texto": "#FFFFFF", "icone": "pergunta" },
+  { "id": "cantando", "nome": "Cantando", "explicacao": "Dê a dica cantando", "chance": 8, "cor": "#FF6DB3", "texto": "#1A0B3B", "icone": "nota" },
+  { "id": "narrador", "nome": "Narrador de futebol", "explicacao": "Narre a dica como se fosse gol", "chance": 8, "cor": "#C6F432", "texto": "#1A0B3B", "icone": "microfone" },
+  { "id": "vilao", "nome": "Vilão de novela", "explicacao": "Dica com voz e risada de vilão", "chance": 8, "cor": "#160722", "texto": "#FFFFFF", "icone": "mascara" }
+]

@@ -5,6 +5,9 @@ import { manterLigada } from '../aparelho/tela'
 import { DetectorInclinacao, estaNaTesta, type Movimento } from '../logica/inclinacao'
 import { contar as contarPalavras, type Registro } from '../logica/contagem'
 import { Botao, Icone } from '../componentes/basicos'
+import { REGRAS, type Regra } from '../dados/regras'
+import { sortearRegra } from '../logica/regras'
+import { IconeRegra } from '../componentes/IconeRegra'
 import { Palco } from '../componentes/Palco'
 import { TextoGigante } from '../componentes/TextoGigante'
 
@@ -13,8 +16,9 @@ const ESPERA_SENSOR = 1500
 const TEMPO_NA_TESTA = 700
 const TEMPO_AVISO = 550
 
-export function Rodada({ nome, duracao, inclinar, negado, novaPalavra, aoTerminar, aoSair }: {
+export function Rodada({ nome, caos, duracao, inclinar, negado, novaPalavra, aoTerminar, aoSair }: {
   nome: string
+  caos: boolean
   duracao: number
   inclinar: boolean
   /** A permissão do sensor foi recusada. */
@@ -28,13 +32,14 @@ export function Rodada({ nome, duracao, inclinar, negado, novaPalavra, aoTermina
   const [semSensor, setSemSensor] = useState(false)
   const [numero, setNumero] = useState(3)
   const [palavra, setPalavra] = useState('')
+  const [regra, setRegra] = useState<Regra>()
   const [aviso, setAviso] = useState<Movimento | null>(null)
   const [segundos, setSegundos] = useState(duracao)
   const [lado, setLado] = useState<1 | -1>(1)
   const [registros, setRegistros] = useState<Registro[]>([])
 
   // Valores lidos a cada leitura do sensor, sem redesenhar a tela.
-  const v = useRef({ fase, aviso, avisoDesde: 0, palavra: '', registros: [] as Registro[], restante: duracao * 1000, fim: false })
+  const v = useRef({ fase, aviso, avisoDesde: 0, palavra: '', regra: undefined as string | undefined, registros: [] as Registro[], restante: duracao * 1000, fim: false })
   const detector = useRef(new DetectorInclinacao())
   const calibragem = useRef<number[]>([])
 
@@ -43,14 +48,19 @@ export function Rodada({ nome, duracao, inclinar, negado, novaPalavra, aoTermina
   const proxima = useCallback(() => {
     v.current.aviso = null
     v.current.palavra = novaPalavra()
+    if (caos) {
+      const r = sortearRegra(REGRAS, v.current.regra)
+      v.current.regra = r.id
+      setRegra(r)
+    }
     setAviso(null)
     setPalavra(v.current.palavra)
-  }, [novaPalavra])
+  }, [novaPalavra, caos])
 
   const responder = useCallback((m: Movimento) => {
     const e = v.current
     if (e.fase !== 'jogando' || e.aviso || e.fim) return
-    e.registros = [...e.registros, { palavra: e.palavra, resultado: m }]
+    e.registros = [...e.registros, { palavra: e.palavra, resultado: m, regra: e.regra }]
     e.aviso = m
     e.avisoDesde = performance.now()
     setRegistros(e.registros)
@@ -61,7 +71,7 @@ export function Rodada({ nome, duracao, inclinar, negado, novaPalavra, aoTermina
   /** A palavra que ficou na tela sem resposta também entra no total. */
   const encerrar = useCallback(() => {
     const e = v.current
-    aoTerminar(e.aviso || !e.palavra ? e.registros : [...e.registros, { palavra: e.palavra, resultado: 'tempo', naTela: true }])
+    aoTerminar(e.aviso || !e.palavra ? e.registros : [...e.registros, { palavra: e.palavra, resultado: 'tempo', naTela: true, regra: e.regra }])
   }, [aoTerminar])
 
   const contar = useCallback(() => {
@@ -195,13 +205,18 @@ export function Rodada({ nome, duracao, inclinar, negado, novaPalavra, aoTermina
     )
   }
   return (
-    <Palco lado={lado} classe={`palco-carta ${segundos <= 10 ? 'acabando' : ''}`}>
+    <Palco lado={lado} classe={`palco-carta ${segundos <= 10 ? 'acabando' : ''}`} cores={regra && { fundo: regra.cor, texto: regra.texto }}>
       <div className="barra">
         <span className="relogio" aria-label={`${segundos} segundos`}>{segundos}</span>
         <button type="button" className="pausar" onClick={pausar} aria-label="Pausar"><Icone nome="pausa" /></button>
         <span className="pontos">{textoAcertos}</span>
       </div>
       <div className="palavra" key={registros.length}><TextoGigante>{palavra}</TextoGigante></div>
+      {regra && (
+        <div className="regra" key={`r${registros.length}`} style={{ background: regra.texto, color: regra.cor }}>
+          <IconeRegra nome={regra.icone} /><strong>{regra.nome}</strong>
+        </div>
+      )}
       {porToque && (
         <div className="toques">
           <button type="button" onPointerDown={() => responder('pulo')}><Icone nome="pulo" />Pular</button>

@@ -1,11 +1,14 @@
 import type { Dificuldade } from '../dados/temas'
-import { somar, type Contagem, type Registro } from './contagem'
+import { contar, somar, type Contagem, type Registro } from './contagem'
 
 export interface Participante {
   id: string
   nome: string
 }
+export type Modo = 'classico' | 'caos'
 export interface Partida {
+  /** Ausente em partidas salvas antes do modo Caos = clássico. */
+  modo?: Modo
   tipo: 'individual' | 'equipes'
   participantes: Participante[]
   temas: string[]
@@ -18,15 +21,17 @@ export interface Partida {
   placar: Record<string, Contagem>
   /** Rodada terminada, esperando a conferência das palavras. */
   pendente: Registro[] | null
+  /** Todas as rodadas confirmadas, usadas nos prêmios. */
+  historico?: { id: string; registros: Registro[] }[]
 }
 
 export const daVez = (p: Partida) => p.participantes[p.vez % p.participantes.length]
 export const rodadaAtual = (p: Partida) => Math.floor(p.vez / p.participantes.length) + 1
 export const acabou = (p: Partida) => p.vez >= p.rodadas * p.participantes.length
 
-export function confirmarRodada(p: Partida, rodada: Contagem): Partida {
+export function confirmarRodada(p: Partida, registros: Registro[]): Partida {
   const id = daVez(p).id
-  return { ...p, vez: p.vez + 1, pendente: null, placar: { ...p.placar, [id]: somar(p.placar[id], rodada) } }
+  return { ...p, vez: p.vez + 1, pendente: null, placar: { ...p.placar, [id]: somar(p.placar[id], contar(registros)) }, historico: [...(p.historico ?? []), { id, registros }] }
 }
 
 /** Ordena por palavras acertadas; quem empata fica com a mesma posição. */

@@ -2,8 +2,11 @@ import { useState, type CSSProperties } from 'react'
 import { DURACOES, NOME_JOGO } from '../config'
 import { DIFICULDADES, TEMAS, type Dificuldade } from '../dados/temas'
 import type { Ajustes } from '../aparelho/guardar'
-import { contar, corrigir, palavras, type Contagem, type Registro } from '../logica/contagem'
-import { acabou, classificacao, daVez, rodadaAtual, type Participante, type Partida } from '../logica/partida'
+import { contar, corrigir, palavras, type Registro } from '../logica/contagem'
+import { acabou, classificacao, daVez, rodadaAtual, type Modo, type Participante, type Partida } from '../logica/partida'
+import { premiar } from '../logica/premios'
+import { REGRAS, regraPorId } from '../dados/regras'
+import { IconeRegra } from '../componentes/IconeRegra'
 import { Botao, Escolha, Icone, Tela } from '../componentes/basicos'
 
 const GIROS = [-7, 5, -3, 8, -5, 4]
@@ -66,6 +69,7 @@ export function AjustesTela({ ajustes, aoMudar, aoVoltar }: { ajustes: Ajustes; 
 }
 
 export interface Preparo {
+  modo: Modo
   tipo: Partida['tipo']
   individual: Participante[]
   equipes: Participante[]
@@ -74,6 +78,7 @@ export interface Preparo {
   rodadas: number
 }
 export const PREPARO_PADRAO: Preparo = {
+  modo: 'caos',
   tipo: 'individual',
   individual: [{ id: 'j1', nome: '' }, { id: 'j2', nome: '' }],
   equipes: [{ id: 'e1', nome: 'Time Coxinha' }, { id: 'e2', nome: 'Time Pastel' }],
@@ -83,6 +88,28 @@ export const PREPARO_PADRAO: Preparo = {
 }
 export const nomear = (ps: Participante[], tipo: Partida['tipo']) =>
   ps.map((p, i) => ({ ...p, nome: p.nome.trim() || `${tipo === 'individual' ? 'Jogador' : 'Equipe'} ${i + 1}` }))
+
+export function Modos({ aoVoltar, aoEscolher }: { aoVoltar: () => void; aoEscolher: (m: Modo) => void }) {
+  return (
+    <Tela titulo="Qual modo?" aoVoltar={aoVoltar}>
+      <button type="button" className="modo modo-caos" onClick={() => aoEscolher('caos')}>
+        <strong>Caos</strong>
+        <span>Cada palavra vem com uma regra maluca para quem dá as dicas.</span>
+        <span className="fila">{REGRAS.map((r) => <i key={r.id} style={{ background: r.cor, color: r.texto }}><IconeRegra nome={r.icone} /></i>)}</span>
+      </button>
+      <button type="button" className="modo modo-classico" onClick={() => aoEscolher('classico')}>
+        <strong>Clássico</strong>
+        <span>Só a palavra. As dicas são livres.</span>
+      </button>
+      <h2 className="rotulo">As regras do Caos</h2>
+      <ul className="regras">
+        {REGRAS.map((r) => (
+          <li key={r.id} style={{ background: r.cor, color: r.texto }}><IconeRegra nome={r.icone} /><span><b>{r.nome}</b>{r.explicacao}</span></li>
+        ))}
+      </ul>
+    </Tela>
+  )
+}
 
 export function Jogadores({ preparo, aoMudar, aoVoltar, aoSeguir }: { preparo: Preparo; aoMudar: (p: Preparo) => void; aoVoltar: () => void; aoSeguir: () => void }) {
   const campo = preparo.tipo === 'individual' ? 'individual' : 'equipes'
@@ -148,17 +175,18 @@ export function Vez({ partida, aoVoltar, aoComecar }: { partida: Partida; aoVolt
       <p className="texto-grande">Passe o celular para</p>
       <p className="nome-da-vez">{daVez(partida).nome}</p>
       <p className="nota">{partida.tipo === 'equipes' ? 'Escolham quem adivinha. O resto da equipe dá as dicas.' : 'Você adivinha. Todo mundo dá as dicas.'}</p>
+      {partida.modo === 'caos' && <p className="nota">Modo Caos: a turma segue a regra que aparece embaixo da palavra.</p>}
       <p className="nota">Tempo: {partida.duracao ?? DURACOES[0]} segundos</p>
     </Tela>
   )
 }
 
-export function ResultadoTela({ partida, aoCorrigir, aoConfirmar }: { partida: Partida; aoCorrigir: (r: Registro[]) => void; aoConfirmar: (rodada: Contagem) => void }) {
+export function ResultadoTela({ partida, aoCorrigir, aoConfirmar }: { partida: Partida; aoCorrigir: (r: Registro[]) => void; aoConfirmar: () => void }) {
   const registros = partida.pendente ?? []
   const rodada = contar(registros)
   const nomes = { acerto: 'Acertou', pulo: 'Pulou', tempo: 'Tempo acabou' }
   return (
-    <Tela titulo={daVez(partida).nome} rodape={<Botao onClick={() => aoConfirmar(rodada)}>Confirmar</Botao>}>
+    <Tela titulo={daVez(partida).nome} rodape={<Botao onClick={() => aoConfirmar()}>Confirmar</Botao>}>
       <div className="total"><strong>{rodada.acertos}</strong><span>{rodada.acertos === 1 ? 'acerto' : 'acertos'} de {rodada.total} {palavras(rodada.total)}</span></div>
       {registros.length > 0 ? <p className="nota">Algo errado? Toque na palavra para corrigir.</p> : <p className="nota">Nenhuma carta nesta rodada.</p>}
       <ul className="cartas">
@@ -166,7 +194,7 @@ export function ResultadoTela({ partida, aoCorrigir, aoConfirmar }: { partida: P
           <li key={i}>
             <button type="button" className={`c-${c.resultado}`} onClick={() => aoCorrigir(corrigir(registros, i))}>
               <Icone nome={c.resultado} />
-              <span className="c-palavra">{c.palavra}<small>{nomes[c.resultado]}</small></span>
+              <span className="c-palavra">{c.palavra}<small>{nomes[c.resultado]}{c.regra && `, ${regraPorId(c.regra)?.nome ?? ''}`}</small></span>
             </button>
           </li>
         ))}
@@ -178,6 +206,7 @@ export function ResultadoTela({ partida, aoCorrigir, aoConfirmar }: { partida: P
 export function Placar({ partida, aoSeguir, aoRevanche, aoInicio }: { partida: Partida; aoSeguir: () => void; aoRevanche: () => void; aoInicio: () => void }) {
   const lista = classificacao(partida)
   const fim = acabou(partida)
+  const premios = fim ? premiar(partida) : []
   const campeoes = lista.filter((l) => l.posicao === 1)
   const maximo = Math.max(1, lista[0].acertos)
   return (
@@ -201,6 +230,12 @@ export function Placar({ partida, aoSeguir, aoRevanche, aoInicio }: { partida: P
           </li>
         ))}
       </ol>
+      {premios.length > 0 && (
+        <section className="premios">
+          <h2 className="rotulo">Prêmios da noite</h2>
+          <ul>{premios.map((x) => <li key={x.titulo}><b>{x.titulo}</b><strong>{x.quem.join(' e ')}</strong><span>{x.motivo}</span></li>)}</ul>
+        </section>
+      )}
     </Tela>
   )
 }

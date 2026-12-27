@@ -4,6 +4,8 @@ export interface Registro {
   /** "tempo" = a palavra estava na tela quando a rodada acabou. */
   resultado: Resultado
   naTela?: boolean
+  /** Regra da carta no modo Caos. */
+  regra?: string
 }
 /** Vence quem acerta mais palavras. O total conta todas as que apareceram na tela. */
 export interface Contagem {

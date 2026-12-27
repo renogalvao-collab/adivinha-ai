@@ -3,6 +3,9 @@ import { TEMAS, DIFICULDADES, type Tema } from '../src/dados/temas'
 import { contar, corrigir, type Registro, type Resultado } from '../src/logica/contagem'
 import { montarBaralho, sortear, type Usadas } from '../src/logica/sorteio'
 import { DetectorInclinacao, estaNaTesta, lerOrientacao } from '../src/logica/inclinacao'
+import { REGRAS } from '../src/dados/regras'
+import { sortearRegra } from '../src/logica/regras'
+import { premiar } from '../src/logica/premios'
 import { acabou, classificacao, confirmarRodada, daVez, type Partida } from '../src/logica/partida'
 
 const jogo = (s: string): Registro[] =>
@@ -119,16 +122,48 @@ describe('inclinação', () => {
 describe('partida', () => {
   const p: Partida = { tipo: 'individual', participantes: [{ id: 'a', nome: 'A' }, { id: 'b', nome: 'B' }], temas: [], dificuldades: [], rodadas: 1, vez: 0, placar: {}, pendente: null }
   it('alterna a vez, soma e termina', () => {
-    const p1 = confirmarRodada(p, { acertos: 5, total: 9 })
+    const p1 = confirmarRodada(p, jogo('AAAAAPPPT'))
     expect(daVez(p1).id).toBe('b')
-    const p2 = confirmarRodada(p1, { acertos: 5, total: 6 })
+    const p2 = confirmarRodada(p1, jogo('AAAAAP'))
     expect(acabou(p1)).toBe(false)
     expect(acabou(p2)).toBe(true)
     expect(classificacao(p2).map((c) => c.posicao)).toEqual([1, 1])
   })
   it('vence quem acerta mais, mesmo vendo mais palavras, e soma as rodadas', () => {
     let q: Partida = { ...p, rodadas: 2 }
-    for (const [acertos, total] of [[3, 12], [4, 5], [4, 6], [1, 1]]) q = confirmarRodada(q, { acertos, total })
+    for (const s of ['AAAPPPPPPPPT', 'AAAAT', 'AAAAPT', 'A']) q = confirmarRodada(q, jogo(s))
     expect(classificacao(q).map((c) => [c.participante.id, c.acertos, c.total])).toEqual([['a', 7, 18], ['b', 5, 6]])
+  })
+})
+
+describe('modo Caos', () => {
+  const sortear = (n: number) => { const o: string[] = []; for (let i = 0; i < n; i++) o.push(sortearRegra(REGRAS, o[i - 1]).id); return o }
+  it('são 8 regras, com chances somando 100', () => {
+    expect(REGRAS).toHaveLength(8)
+    expect(REGRAS.reduce((s, r) => s + r.chance, 0)).toBe(100)
+    expect(new Set(REGRAS.map((r) => r.cor + r.icone)).size).toBe(8)
+  })
+  it('cerca de 40% das cartas são Livres e todas as regras aparecem', () => {
+    const o = sortear(20000)
+    const parte = (id: string) => o.filter((x) => x === id).length / o.length
+    expect(parte('livre')).toBeGreaterThan(0.38)
+    expect(parte('livre')).toBeLessThan(0.42)
+    for (const r of REGRAS.slice(1)) expect(parte(r.id)).toBeGreaterThan(0.06)
+  })
+  it('regra maluca não sai duas vezes seguidas', () => {
+    expect(sortear(5000).some((x, i, o) => x !== 'livre' && x === o[i - 1])).toBe(false)
+  })
+})
+
+describe('prêmios', () => {
+  const p: Partida = { tipo: 'individual', participantes: [{ id: 'a', nome: 'Ana' }, { id: 'b', nome: 'Beto' }], temas: [], dificuldades: [], rodadas: 1, vez: 0, placar: {}, pendente: null }
+  const titulos = (x: Partida) => Object.fromEntries(premiar(x).map((y) => [y.titulo, y.quem.join()]))
+  it('premia quem mereceu', () => {
+    const caos = jogo('AAAA').map((r) => ({ ...r, regra: 'mimica' }))
+    expect(titulos(confirmarRodada(confirmarRodada(p, jogo('APPP')), caos))).toEqual({ 'Rei do Pulo': 'Ana', 'Rei do Caos': 'Beto', Foguete: 'Beto', 'Na Mosca': 'Beto' })
+  })
+  it('sem motivo, sem prêmio; partida antiga não quebra', () => {
+    expect(premiar(p)).toEqual([])
+    expect(premiar(confirmarRodada(p, []))).toEqual([])
   })
 })

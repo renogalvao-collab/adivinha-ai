@@ -2,7 +2,7 @@
 
 Jogo de festa: celular na testa, a turma dá as dicas. Funciona sem internet depois da primeira abertura.
 
-**Etapa atual: 1** (modo Clássico, 10 temas, placar). Vence quem acerta mais palavras.
+**Etapa atual: 2** (modos Clássico e Caos, 10 temas, placar e prêmios). Vence quem acerta mais palavras.
 
 ## Publicar no GitHub Pages (não precisa instalar nada)
 1. No repositório, abra **Settings > Pages**.
@@ -30,4 +30,5 @@ O modo sem internet só funciona no link publicado, não neste modo de teste.
 ## Mudar coisas
 - **Nome do jogo:** `src/config.ts`. O ícone é o arquivo `public/icone.svg` e os PNGs ao lado.
 - **Palavras:** `src/dados/temas/`. Cada arquivo é um tema; um arquivo novo vira um tema novo.
+- **Regras do Caos:** `src/dados/regras.json` (nome, cor e chance de cada uma sair).
 - **Testes:** `npm test`.
