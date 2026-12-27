@@ -16,7 +16,7 @@ export function Inicio({ temPartida, aoJogar, aoContinuar, aoTutorial, aoAjustes
         <h1 aria-label={NOME_JOGO}>
           {palavras.map((p, i) => (
             <span key={i} aria-hidden="true" className={i % 2 ? 'torta' : 'reta'} style={{ '--letras': Math.max(p.length, 4) } as CSSProperties}>
-              {[...p].map((l, j) => <i key={j} style={i % 2 ? { rotate: `${GIROS[j % GIROS.length]}deg` } : undefined}>{l}</i>)}
+              {[...p].map((l, j) => <i key={j} className={l.normalize('NFD').includes('\u0301') ? 'agudo' : undefined} style={i % 2 ? { rotate: `${GIROS[j % GIROS.length]}deg` } : undefined}>{l.normalize('NFD').replace('\u0301', '')}</i>)}
             </span>
           ))}
         </h1>

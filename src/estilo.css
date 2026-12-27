@@ -80,8 +80,11 @@ ul, ol { list-style: none; }
 /* Cada palavra do nome ocupa a largura do letreiro, seja curta ou comprida. */
 .letreiro h1 span { display: block; white-space: nowrap; font-size: min(calc(130cqi / var(--letras)), 120px); }
 .letreiro i { display: inline-block; font-style: normal; }
+/* O acento agudo da fonte sai reto; no logotipo desenhamos um inclinado. */
+.letreiro .agudo { position: relative; }
+.agudo::before { content: ''; position: absolute; left: 50%; top: -0.1em; width: 0.42em; height: 0.17em; background: currentColor; transform: translateX(-35%) rotate(-32deg); }
 .reta { color: var(--canario); }
-.torta { padding-top: 0.12em; color: #ff5a78; }
+.torta { padding-top: 0.2em; color: #ff5a78; }
 
 /* Telas de cardápio */
 .tela {
