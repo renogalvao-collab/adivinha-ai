@@ -95,24 +95,24 @@ describe('inclinação', () => {
     for (const [a, ms] of trechos) for (const fim = t + ms; t < fim; t += 16) { const m = d.amostra(a, t); if (m) eventos.push(m) }
     return eventos
   }
-  it('baixo é acerto, cima é pulo', () => {
-    expect(simular(new DetectorInclinacao(), [[0, 300], [-60, 300], [0, 300], [60, 300]])).toEqual(['acerto', 'pulo'])
+  it('cima é acerto, baixo é pulo', () => {
+    expect(simular(new DetectorInclinacao(), [[0, 300], [60, 300], [0, 300], [-60, 300]])).toEqual(['acerto', 'pulo'])
   })
   it('ficar inclinado conta uma vez só', () => {
-    expect(simular(new DetectorInclinacao(), [[0, 300], [-60, 3000]])).toEqual(['acerto'])
+    expect(simular(new DetectorInclinacao(), [[0, 300], [60, 3000]])).toEqual(['acerto'])
   })
   it('exige voltar ao neutro: passar do ponto ou voltar pela metade não conta', () => {
-    expect(simular(new DetectorInclinacao(), [[0, 300], [-60, 300], [-30, 300], [-60, 300]])).toEqual(['acerto'])
-    expect(simular(new DetectorInclinacao(), [[0, 300], [-60, 300], [0, 40], [60, 300]])).toEqual(['acerto'])
+    expect(simular(new DetectorInclinacao(), [[0, 300], [60, 300], [30, 300], [60, 300]])).toEqual(['acerto'])
+    expect(simular(new DetectorInclinacao(), [[0, 300], [60, 300], [0, 40], [-60, 300]])).toEqual(['acerto'])
   })
   it('ignora trancos rápidos e começar já inclinado', () => {
-    expect(simular(new DetectorInclinacao(), [[0, 300], [-60, 32], [0, 300]])).toEqual([])
-    expect(simular(new DetectorInclinacao(), [[-60, 500]])).toEqual([])
+    expect(simular(new DetectorInclinacao(), [[0, 300], [60, 32], [0, 300]])).toEqual([])
+    expect(simular(new DetectorInclinacao(), [[60, 500]])).toEqual([])
   })
   it('usa a calibração de quem segura torto', () => {
     const d = new DetectorInclinacao()
     d.calibrar([14, 15, 15, 16, 80])
-    expect(simular(d, [[15, 300], [45, 300], [55, 300]])).toEqual(['pulo'])
+    expect(simular(d, [[15, 300], [45, 300], [55, 300]])).toEqual(['acerto'])
   })
 })
 

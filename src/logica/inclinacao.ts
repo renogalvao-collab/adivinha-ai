@@ -4,8 +4,8 @@
  * Trabalhamos com a direção "para cima" vista pelo celular, calculada a partir de
  * beta e gamma. Assim o resultado é o mesmo nos dois sentidos de rotação.
  *   angulo:  0  = tela em pé (na testa)
- *           -90 = tela para o chão   (acertou)
- *           +90 = tela para o teto   (pular)
+ *           -90 = tela para o chão   (pular)
+ *           +90 = tela para o teto   (acertou)
  *   ladoX:  +1 / -1 = qual lateral do celular está para cima; perto de 0 = celular em pé
  */
 export interface Leitura {
@@ -53,7 +53,7 @@ export class DetectorInclinacao {
 
   amostra(angulo: number, t: number): Movimento | null {
     const a = angulo - this.neutro
-    const zona = a <= -ANGULO_DISPARO ? 'acerto' : a >= ANGULO_DISPARO ? 'pulo' : Math.abs(a) <= ANGULO_NEUTRO ? 'neutro' : 'meio'
+    const zona = a >= ANGULO_DISPARO ? 'acerto' : a <= -ANGULO_DISPARO ? 'pulo' : Math.abs(a) <= ANGULO_NEUTRO ? 'neutro' : 'meio'
     if (this.desde?.zona !== zona) this.desde = { zona, t }
     const duracao = t - this.desde.t
 

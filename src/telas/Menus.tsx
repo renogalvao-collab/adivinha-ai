@@ -38,7 +38,7 @@ export function Tutorial({ duracao, aoFim }: { duracao: number; aoFim: () => voi
   const paginas = [
     { titulo: 'Celular na testa', texto: 'Segure deitado, com a tela virada para a turma. Só você não vê a palavra.', arte: <div className="arte-testa"><b>GATO</b></div> },
     { titulo: 'A turma dá as dicas', texto: `Vale falar quase tudo, menos a palavra. Cada rodada dura ${duracao} segundos. Vence quem acertar mais palavras.`, arte: <div className="arte-conta"><b>7</b><span>de 9 palavras</span></div> },
-    { titulo: 'Incline para responder', texto: 'Depois volte o celular à posição reta para ver a próxima carta.', arte: <div className="arte-inclina"><span className="sim"><Icone nome="baixo" />Para baixo: acertou</span><span className="nao"><Icone nome="cima" />Para cima: pular</span></div> },
+    { titulo: 'Incline para responder', texto: 'Depois volte o celular à posição reta para ver a próxima carta.', arte: <div className="arte-inclina"><span className="sim"><Icone nome="cima" />Para cima: acertou</span><span className="nao"><Icone nome="baixo" />Para baixo: pular</span></div> },
   ]
   const p = paginas[n]
   const ultima = n === paginas.length - 1

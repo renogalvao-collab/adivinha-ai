@@ -21,7 +21,7 @@ button{display:flex;flex-direction:column;justify-content:center;width:100%;min-
 button small{font-size:18px;font-weight:600}
 button:disabled{background:#40315f!important;color:#c9bde4!important;cursor:default}
 button:focus-visible{outline:4px solid #fff;outline-offset:3px}
-#cheia{background:#fff4d6;min-height:52px}#testa{background:#ffd400}#baixo{background:#00874d;color:#fff}#cima{background:#ff7a00}
+#cheia{background:#fff4d6;min-height:52px}#testa{background:#ffd400}#cima{background:#00874d;color:#fff}#baixo{background:#ff7a00}
 #teclas{margin-top:14px;font-size:17px;color:#cfc3ea}
 @media(max-width:820px){main{grid-template-columns:minmax(0,1fr);gap:10px;align-content:start;padding:12px}#area{height:62vh}h1{font-size:24px}#dica{min-height:2.6em;margin:6px 0;font-size:19px}#painel{display:grid;grid-template-columns:1fr 1fr;gap:8px}#painel>h1,#painel>p,#testa,#cheia{grid-column:1/-1}button{margin:0;min-height:54px;font-size:20px;padding:8px 14px}button small{font-size:16px}#testa{min-height:48px}#teclas{display:none}}
 /* Tela cheia: o jogo ocupa tudo e sobra só uma faixa com os botões */
@@ -43,10 +43,10 @@ button:focus-visible{outline:4px solid #fff;outline-offset:3px}
     <h1>Simulador</h1>
     <p id="dica" aria-live="polite">Toque em Jogar, na tela do celular.</p>
     <button id="testa" disabled>Colocar na testa<small>Começa a contagem 3, 2, 1</small></button>
-    <button id="baixo" disabled>Inclinar para baixo<small>Acertou</small></button>
-    <button id="cima" disabled>Inclinar para cima<small>Pular</small></button>
+    <button id="cima" disabled>Inclinar para cima<small>Acertou</small></button>
+    <button id="baixo" disabled>Inclinar para baixo<small>Pular</small></button>
     <button id="cheia">Tela cheia</button>
-    <p id="teclas">No teclado: espaço põe na testa, seta para baixo acerta, seta para cima pula.</p>
+    <p id="teclas">No teclado: espaço põe na testa, seta para cima acerta, seta para baixo pula.</p>
   </div>
 </main>
 <script>
