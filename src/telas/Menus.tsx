@@ -1,5 +1,5 @@
 import { useState, type CSSProperties } from 'react'
-import { DURACOES, NOME_JOGO } from '../config'
+import { DURACOES, DURACOES_CAOS, NOME_JOGO } from '../config'
 import { DIFICULDADES, TEMAS, type Dificuldade } from '../dados/temas'
 import type { Ajustes } from '../aparelho/guardar'
 import { contar, corrigir, palavras, type Registro } from '../logica/contagem'
@@ -36,11 +36,11 @@ export function Inicio({ temPartida, aoJogar, aoContinuar, aoTutorial, aoAjustes
   )
 }
 
-export function Tutorial({ duracao, aoFim }: { duracao: number; aoFim: () => void }) {
+export function Tutorial({ ajustes, aoFim }: { ajustes: Ajustes; aoFim: () => void }) {
   const [n, setN] = useState(0)
   const paginas = [
     { titulo: 'Celular na testa', texto: 'Segure deitado, com a tela virada para a turma. Só você não vê a palavra.', arte: <div className="arte-testa"><b>GATO</b></div> },
-    { titulo: 'A turma dá as dicas', texto: `Vale falar quase tudo, menos a palavra. Cada rodada dura ${duracao} segundos. Vence quem acertar mais palavras.`, arte: <div className="arte-conta"><b>7</b><span>de 9 palavras</span></div> },
+    { titulo: 'A turma dá as dicas', texto: `Vale falar quase tudo, menos a palavra. A rodada dura ${ajustes.duracao} segundos no Clássico e ${ajustes.duracaoCaos / 60} minutos no Caos. Vence quem acertar mais palavras.`, arte: <div className="arte-conta"><b>7</b><span>de 9 palavras</span></div> },
     { titulo: 'Incline para responder', texto: 'Depois volte o celular à posição reta para ver a próxima carta.', arte: <div className="arte-inclina"><span className="sim"><Icone nome="cima" />Para cima: acertou</span><span className="nao"><Icone nome="baixo" />Para baixo: pular</span></div> },
   ]
   const p = paginas[n]
@@ -58,7 +58,8 @@ export function AjustesTela({ ajustes, aoMudar, aoVoltar }: { ajustes: Ajustes; 
   const simNao = [{ id: 'sim', nome: 'Ligado' }, { id: 'nao', nome: 'Desligado' }]
   return (
     <Tela titulo="Ajustes" aoVoltar={aoVoltar}>
-      <Escolha rotulo="Tempo de jogo" opcoes={DURACOES.map((d) => ({ id: d, nome: `${d} segundos` }))} valor={ajustes.duracao} aoMudar={(duracao) => aoMudar({ ...ajustes, duracao })} />
+      <Escolha rotulo="Tempo no Clássico" opcoes={DURACOES.map((d) => ({ id: d, nome: `${d} segundos` }))} valor={ajustes.duracao} aoMudar={(duracao) => aoMudar({ ...ajustes, duracao })} />
+      <Escolha rotulo="Tempo no Caos" opcoes={DURACOES_CAOS.map((d) => ({ id: d, nome: `${d / 60} minutos` }))} valor={ajustes.duracaoCaos} aoMudar={(duracaoCaos) => aoMudar({ ...ajustes, duracaoCaos })} />
       <p className="nota">Vale para a próxima partida. Uma partida já começada mantém o tempo dela.</p>
       <Escolha rotulo="Sons" opcoes={simNao} valor={ajustes.som ? 'sim' : 'nao'} aoMudar={(v) => aoMudar({ ...ajustes, som: v === 'sim' })} />
       <Escolha rotulo="Vibração" opcoes={simNao} valor={ajustes.vibracao ? 'sim' : 'nao'} aoMudar={(v) => aoMudar({ ...ajustes, vibracao: v === 'sim' })} />
@@ -89,17 +90,17 @@ export const PREPARO_PADRAO: Preparo = {
 export const nomear = (ps: Participante[], tipo: Partida['tipo']) =>
   ps.map((p, i) => ({ ...p, nome: p.nome.trim() || `${tipo === 'individual' ? 'Jogador' : 'Equipe'} ${i + 1}` }))
 
-export function Modos({ aoVoltar, aoEscolher }: { aoVoltar: () => void; aoEscolher: (m: Modo) => void }) {
+export function Modos({ ajustes, aoVoltar, aoEscolher }: { ajustes: Ajustes; aoVoltar: () => void; aoEscolher: (m: Modo) => void }) {
   return (
     <Tela titulo="Qual modo?" aoVoltar={aoVoltar}>
       <button type="button" className="modo modo-caos" onClick={() => aoEscolher('caos')}>
         <strong>Caos</strong>
-        <span>Cada palavra vem com uma regra maluca para quem dá as dicas.</span>
+        <span>Cada palavra vem com uma regra maluca para quem dá as dicas. Rodada de {ajustes.duracaoCaos / 60} minutos.</span>
         <span className="fila">{REGRAS.map((r) => <i key={r.id} style={{ background: r.cor, color: r.texto }}><IconeRegra nome={r.icone} /></i>)}</span>
       </button>
       <button type="button" className="modo modo-classico" onClick={() => aoEscolher('classico')}>
         <strong>Clássico</strong>
-        <span>Só a palavra. As dicas são livres.</span>
+        <span>Só a palavra. As dicas são livres. Rodada de {ajustes.duracao} segundos.</span>
       </button>
       <h2 className="rotulo">As regras do Caos</h2>
       <ul className="regras">
@@ -176,7 +177,7 @@ export function Vez({ partida, aoVoltar, aoComecar }: { partida: Partida; aoVolt
       <p className="nome-da-vez">{daVez(partida).nome}</p>
       <p className="nota">{partida.tipo === 'equipes' ? 'Escolham quem adivinha. O resto da equipe dá as dicas.' : 'Você adivinha. Todo mundo dá as dicas.'}</p>
       {partida.modo === 'caos' && <p className="nota">Modo Caos: a turma segue a regra que aparece embaixo da palavra.</p>}
-      <p className="nota">Tempo: {partida.duracao ?? DURACOES[0]} segundos</p>
+      <p className="nota">Tempo: {partida.modo === 'caos' && (partida.duracao ?? 0) >= 120 ? `${partida.duracao! / 60} minutos` : `${partida.duracao ?? DURACOES[0]} segundos`}</p>
     </Tela>
   )
 }

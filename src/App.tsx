@@ -6,7 +6,7 @@ import { usarAjustes } from './aparelho/efeitos'
 import { pedirPermissao } from './aparelho/sensor'
 import { entrarNoPalco, sairDoPalco } from './aparelho/tela'
 import { montarBaralho, sortear, type Usadas } from './logica/sorteio'
-import { acabou, confirmarRodada, daVez, type Partida } from './logica/partida'
+import { acabou, confirmarRodada, daVez, type Modo, type Partida } from './logica/partida'
 import type { Registro } from './logica/contagem'
 import { Rodada } from './telas/Rodada'
 import { AjustesTela, Inicio, Jogadores, Modos, nomear, Placar, PREPARO_PADRAO, ResultadoTela, Temas, Tutorial, Vez, type Preparo } from './telas/Menus'
@@ -61,11 +61,12 @@ export function App() {
     setTela('resultado')
   }, [])
 
+  const duracaoDo = (modo?: Modo) => (modo === 'caos' ? ajustes.duracaoCaos : ajustes.duracao)
   const comecarPartida = () => {
     setPartida({
       modo: preparo.modo, tipo: preparo.tipo,
       participantes: nomear(preparo.tipo === 'individual' ? preparo.individual : preparo.equipes, preparo.tipo),
-      temas: preparo.temas, dificuldades: preparo.dificuldades, rodadas: preparo.rodadas, duracao: ajustes.duracao,
+      temas: preparo.temas, dificuldades: preparo.dificuldades, rodadas: preparo.rodadas, duracao: duracaoDo(preparo.modo),
       vez: 0, placar: {}, pendente: null, historico: [],
     })
     setTela('vez')
@@ -75,13 +76,13 @@ export function App() {
 
   switch (tela) {
     case 'tutorial':
-      return <Tutorial duracao={ajustes.duracao} aoFim={() => { setViuTutorial(true); guardar('viuTutorial', true); setTela(depoisDoTutorial.current) }} />
+      return <Tutorial ajustes={ajustes} aoFim={() => { setViuTutorial(true); guardar('viuTutorial', true); setTela(depoisDoTutorial.current) }} />
     case 'ajustes':
       return <AjustesTela ajustes={ajustes} aoMudar={setAjustes} aoVoltar={() => setTela('inicio')} />
     case 'jogadores':
       return <Jogadores preparo={preparo} aoMudar={setPreparo} aoVoltar={() => setTela('modos')} aoSeguir={() => setTela('temas')} />
     case 'modos':
-      return <Modos aoVoltar={() => setTela('inicio')} aoEscolher={(modo) => { setPreparo({ ...preparo, modo }); setTela('jogadores') }} />
+      return <Modos ajustes={ajustes} aoVoltar={() => setTela('inicio')} aoEscolher={(modo) => { setPreparo({ ...preparo, modo }); setTela('jogadores') }} />
     case 'temas':
       return <Temas preparo={preparo} aoMudar={setPreparo} aoVoltar={() => setTela('jogadores')} aoSeguir={comecarPartida} />
   }
@@ -94,7 +95,7 @@ export function App() {
       case 'resultado':
         return <ResultadoTela partida={partida} aoCorrigir={(pendente) => setPartida({ ...partida, pendente })} aoConfirmar={() => { setPartida(confirmarRodada(partida, partida.pendente ?? [])); setTela('placar') }} />
       case 'placar':
-        return <Placar partida={partida} aoSeguir={() => setTela('vez')} aoInicio={() => setTela('inicio')} aoRevanche={() => { setPartida({ ...partida, duracao: ajustes.duracao, vez: 0, placar: {}, pendente: null, historico: [] }); setTela('vez') }} />
+        return <Placar partida={partida} aoSeguir={() => setTela('vez')} aoInicio={() => setTela('inicio')} aoRevanche={() => { setPartida({ ...partida, duracao: duracaoDo(partida.modo), vez: 0, placar: {}, pendente: null, historico: [] }); setTela('vez') }} />
     }
   }
   return (

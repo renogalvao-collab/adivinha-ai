@@ -1,4 +1,4 @@
-import { DURACOES } from '../config'
+import { DURACOES, DURACOES_CAOS } from '../config'
 
 const PREFIXO = 'adivinha-ai:'
 
@@ -22,7 +22,8 @@ export interface Ajustes {
   som: boolean
   vibracao: boolean
   controle: 'inclinar' | 'tocar'
-  /** Segundos de cada rodada. */
+  /** Segundos de cada rodada no Clássico e no Caos. */
   duracao: number
+  duracaoCaos: number
 }
-export const AJUSTES_PADRAO: Ajustes = { som: true, vibracao: true, controle: 'inclinar', duracao: DURACOES[0] }
+export const AJUSTES_PADRAO: Ajustes = { som: true, vibracao: true, controle: 'inclinar', duracao: DURACOES[0], duracaoCaos: DURACOES_CAOS[0] }

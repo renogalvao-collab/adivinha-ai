@@ -4,3 +4,5 @@ export const DESCRICAO = 'Celular na testa, dica maluca e a galera gritando.'
 
 /** Opções de tempo da rodada, em segundos. A primeira é a padrão. */
 export const DURACOES = [60, 120]
+/** O Caos precisa de mais tempo: a turma lê a regra e improvisa. */
+export const DURACOES_CAOS = [120, 180, 240]
