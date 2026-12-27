@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 
 /**
  * Área de jogo sempre na horizontal. Se o aparelho não girar a página
@@ -6,15 +6,18 @@ import { useEffect, useState, type ReactNode } from 'react'
  */
 export function Palco({ lado, classe, children }: { lado: 1 | -1; classe: string; children: ReactNode }) {
   const [t, setT] = useState({ l: innerWidth, a: innerHeight })
-  useEffect(() => {
-    const medir = () => setT({ l: innerWidth, a: innerHeight })
+  const moldura = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const m = moldura.current!
+    const medir = () => setT({ l: m.clientWidth, a: m.clientHeight })
     medir()
-    window.addEventListener('resize', medir)
-    return () => window.removeEventListener('resize', medir)
+    const obs = new ResizeObserver(medir)
+    obs.observe(m)
+    return () => obs.disconnect()
   }, [])
   const emPe = t.a > t.l
   const estilo = emPe
     ? { width: t.a, height: t.l, left: (t.l - t.a) / 2, top: (t.a - t.l) / 2, transform: `rotate(${lado * 90}deg)` }
     : { width: t.l, height: t.a, left: 0, top: 0 }
-  return <main className={`palco ${classe}`} style={estilo}>{children}</main>
+  return <div className="moldura" ref={moldura}><main className={`palco ${classe}`} style={estilo}>{children}</main></div>
 }

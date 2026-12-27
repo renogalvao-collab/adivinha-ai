@@ -1,0 +1,10 @@
+{
+  "nome": "Anos 90 e 2000",
+  "ordem": 9,
+  "cor": "#C2410C",
+  "palavras": {
+    "facil": ["Tamagotchi", "Orkut", "Pokémon", "Fita cassete", "Telefone público", "Super Nintendo", "Playstation", "Power Rangers", "Mamonas Assassinas", "Rouge", "Castelo Rá-Tim-Bum", "Disquete", "Videocassete", "CD", "MSN", "Game Boy", "Polly Pocket", "Sandy e Junior", "Ioiô", "Teletubbies"],
+    "media": ["Lan house", "Discman", "É o Tchan", "Jogo da cobrinha", "Banheira do Gugu", "TV Globinho", "Digimon", "RBD", "Dragon Ball Z", "Backstreet Boys", "Spice Girls", "MP3 player", "Tênis de luzinha", "Locadora", "Geloucos", "Furby", "Big Brother", "Internet discada", "Pega-vareta", "Tazo"],
+    "dificil": ["Beyblade", "Fotolog", "Walkman", "Cartão telefônico", "Bug do milênio", "Chiquititas", "Pager", "Lango Lango", "Winamp", "Dança da Manivela", "Porta dos Desesperados", "Mirc", "Sapato plataforma", "Merthiolate que ardia", "Show do Milhão", "Mola maluca", "Papel de carta", "Caderno de enquete", "Eguinha Pocotó", "Aquaplay"]
+  }
+}

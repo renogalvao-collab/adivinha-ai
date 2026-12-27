@@ -1,0 +1,10 @@
+{
+  "nome": "Objetos da casa",
+  "ordem": 3,
+  "cor": "#7A3FF2",
+  "palavras": {
+    "facil": ["Geladeira", "Fogão", "Sofá", "Televisão", "Cama", "Mesa", "Cadeira", "Vassoura", "Panela", "Espelho", "Travesseiro", "Toalha", "Garfo", "Relógio", "Tapete", "Ventilador", "Chuveiro", "Tesoura", "Copo", "Lâmpada"],
+    "media": ["Liquidificador", "Controle remoto", "Ferro de passar", "Micro-ondas", "Abridor de lata", "Rodo", "Balde", "Cortina", "Guarda-roupa", "Escorredor de macarrão", "Air fryer", "Despertador", "Saca-rolhas", "Papel higiênico", "Cabide", "Aspirador de pó", "Panela de pressão", "Varal", "Lixeira", "Ralador"],
+    "dificil": ["Filtro de barro", "Desentupidor", "Pregador de roupa", "Benjamim", "Capacho", "Escumadeira", "Pano de prato", "Garrafa térmica", "Forma de gelo", "Extensão elétrica", "Olho mágico", "Rolo de massa", "Porta-retrato", "Criado-mudo", "Fita isolante", "Trena", "Pegador de macarrão", "Mata-moscas", "Cofrinho", "Coador de café"]
+  }
+}

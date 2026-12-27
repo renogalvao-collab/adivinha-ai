@@ -6,7 +6,7 @@ import { pedirPermissao } from './aparelho/sensor'
 import { entrarNoPalco, sairDoPalco } from './aparelho/tela'
 import { montarBaralho, sortear, type Usadas } from './logica/sorteio'
 import { acabou, confirmarRodada, daVez, type Partida } from './logica/partida'
-import type { Registro } from './logica/pontuacao'
+import type { Registro } from './logica/contagem'
 import { Rodada } from './telas/Rodada'
 import { AjustesTela, Inicio, Jogadores, nomear, Placar, PREPARO_PADRAO, ResultadoTela, Temas, Tutorial, Vez, type Preparo } from './telas/Menus'
 
@@ -18,14 +18,14 @@ export function App() {
   const [tela, setTela] = useState<NomeTela>('inicio')
   const [ajustes, setAjustes] = useState<Ajustes>(() => ({ ...AJUSTES_PADRAO, ...ler('ajustes', {}) }))
   const [preparo, setPreparo] = useState<Preparo>(() => ({ ...PREPARO_PADRAO, ...ler('preparo', {}) }))
-  const [partida, setPartida] = useState<Partida | null>(() => ler('partida', null))
+  const [partida, setPartida] = useState<Partida | null>(() => ler('partida-v2', null))
   const [viuTutorial, setViuTutorial] = useState(() => ler('viuTutorial', false))
   const [sensorLiberado, setSensorLiberado] = useState(true)
   const depoisDoTutorial = useRef<NomeTela>('inicio')
 
   useEffect(() => { usarAjustes(ajustes); guardar('ajustes', ajustes) }, [ajustes])
   useEffect(() => guardar('preparo', preparo), [preparo])
-  useEffect(() => guardar('partida', partida), [partida])
+  useEffect(() => guardar('partida-v2', partida), [partida])
 
   useEffect(() => {
     if (tela !== 'inicio' && !history.state?.jogo) history.pushState({ jogo: 1 }, '')
@@ -89,7 +89,7 @@ export function App() {
       case 'rodada':
         return <Rodada nome={daVez(partida).nome} inclinar={ajustes.controle === 'inclinar' && sensorLiberado} negado={ajustes.controle === 'inclinar' && !sensorLiberado} novaPalavra={novaPalavra} aoTerminar={terminarRodada} aoSair={() => setTela('vez')} />
       case 'resultado':
-        return <ResultadoTela partida={partida} aoCorrigir={(pendente) => setPartida({ ...partida, pendente })} aoConfirmar={(pontos) => { setPartida(confirmarRodada(partida, pontos)); setTela('placar') }} />
+        return <ResultadoTela partida={partida} aoCorrigir={(pendente) => setPartida({ ...partida, pendente })} aoConfirmar={(rodada) => { setPartida(confirmarRodada(partida, rodada)); setTela('placar') }} />
       case 'placar':
         return <Placar partida={partida} aoSeguir={() => setTela('vez')} aoInicio={() => setTela('inicio')} aoRevanche={() => { setPartida({ ...partida, vez: 0, placar: {}, pendente: null }); setTela('vez') }} />
     }

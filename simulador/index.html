@@ -11,8 +11,8 @@
 :root{color-scheme:dark}
 body{margin:0;min-height:100vh;color:#fff4d6;font:600 20px/1.3 'Barlow Condensed','Arial Narrow',sans-serif;background:repeating-conic-gradient(from 0deg at 50% 45%,#1a0b3b 0 10deg,#24124e 10deg 20deg) #1a0b3b;overflow-x:clip}
 main{max-width:1240px;margin:auto;padding:16px;min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;align-items:center}
-#area{height:min(86vh,820px);display:grid;place-items:center;position:relative;perspective:2600px}
-#fone{position:absolute;width:390px;height:780px;border:12px solid #000;border-radius:44px;background:#000;box-shadow:0 0 0 3px #6d5a9c;overflow:hidden;box-sizing:content-box;transition:rotate .25s,scale .25s}
+#area{height:min(86vh,820px);display:grid;position:relative;perspective:2600px}
+#fone{position:absolute;left:50%;top:50%;translate:-50% -50%;width:390px;height:780px;border:12px solid #000;border-radius:44px;background:#000;box-shadow:0 0 0 3px #6d5a9c;overflow:hidden;box-sizing:content-box;transition:rotate .25s,scale .25s}
 iframe{border:0;width:100%;height:100%;display:block;border-radius:32px}
 h1{font:400 34px/1.05 Bungee,'Arial Black',sans-serif;margin:0 0 6px;color:#ffd400}
 p{margin:0}
@@ -21,9 +21,18 @@ button{display:flex;flex-direction:column;justify-content:center;width:100%;min-
 button small{font-size:18px;font-weight:600}
 button:disabled{background:#40315f!important;color:#c9bde4!important;cursor:default}
 button:focus-visible{outline:4px solid #fff;outline-offset:3px}
-#testa{background:#ffd400}#baixo{background:#00874d;color:#fff}#cima{background:#ff7a00}
+#cheia{background:#fff4d6;min-height:52px}#testa{background:#ffd400}#baixo{background:#00874d;color:#fff}#cima{background:#ff7a00}
 #teclas{margin-top:14px;font-size:17px;color:#cfc3ea}
-@media(max-width:820px){main{grid-template-columns:minmax(0,1fr);gap:10px;align-content:start;padding:12px}#area{height:62vh}h1{font-size:24px}#dica{min-height:2.6em;margin:6px 0;font-size:19px}#painel{display:grid;grid-template-columns:1fr 1fr;gap:8px}#painel>h1,#painel>p,#testa{grid-column:1/-1}button{margin:0;min-height:54px;font-size:20px;padding:8px 14px}button small{font-size:16px}#testa{min-height:48px}#teclas{display:none}}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr);gap:10px;align-content:start;padding:12px}#area{height:62vh}h1{font-size:24px}#dica{min-height:2.6em;margin:6px 0;font-size:19px}#painel{display:grid;grid-template-columns:1fr 1fr;gap:8px}#painel>h1,#painel>p,#testa,#cheia{grid-column:1/-1}button{margin:0;min-height:54px;font-size:20px;padding:8px 14px}button small{font-size:16px}#testa{min-height:48px}#teclas{display:none}}
+/* Tela cheia: o jogo ocupa tudo e sobra só uma faixa com os botões */
+.cheia main{position:fixed;inset:0;max-width:none;min-height:0;padding:0;gap:0;display:flex;flex-direction:column;align-items:stretch}
+.cheia #area{flex:1;height:auto}
+.cheia #fone{border:0;border-radius:0;box-shadow:none}.cheia iframe{border-radius:0}
+.cheia #painel{display:flex;gap:8px;padding:8px;background:#1a0b3b}
+.cheia #painel>h1,.cheia #painel>p,.cheia button:disabled{display:none}
+.cheia button{flex:1;margin:0;min-height:56px;padding:6px 14px;font-size:20px}.cheia button small{font-size:15px}
+.cheia #cheia{flex:0 0 100px;order:9}
+@media(orientation:landscape){.cheia main{flex-direction:row}.cheia #painel{flex-direction:column;width:132px}.cheia #cheia{flex:0 0 52px}}
 @media(prefers-reduced-motion:reduce){#fone{transition:none}}
 </style>
 </head>
@@ -36,6 +45,7 @@ button:focus-visible{outline:4px solid #fff;outline-offset:3px}
     <button id="testa" disabled>Colocar na testa<small>Começa a contagem 3, 2, 1</small></button>
     <button id="baixo" disabled>Inclinar para baixo<small>Acertou</small></button>
     <button id="cima" disabled>Inclinar para cima<small>Pular</small></button>
+    <button id="cheia">Tela cheia</button>
     <p id="teclas">No teclado: espaço põe na testa, seta para baixo acerta, seta para cima pula.</p>
   </div>
 </main>
@@ -48,12 +58,17 @@ const DICAS={
   'palco-contagem':'Segure firme na testa. A contagem começou!',
   'palco-carta':'Você está vendo o que a turma vê. Acertou ou pulou?',
   'palco-acerto':'Tela verde: acertou! O celular volta sozinho para a posição reta.',
-  'palco-pulo':'Tela laranja: pulou! O combo voltou para zero.'
+  'palco-pulo':'Tela laranja: pulou! O celular volta sozinho para a posição reta.'
 };
 const RETO=[0,-88],OLHANDO=[0,-40],EM_PE=[80,0];
-let fase='menu',toque=false,volta=0;
+let fase='menu',toque=false,volta=0,escolha=null;
+// Janela pequena: na rodada, o jogo abre sozinho em tela cheia.
+const pequena=()=>innerWidth<=820||innerHeight<=500;
+const cheia=()=>escolha??(pequena()&&fase!=='menu');
 const pose=(p,graus)=>{jogo.contentWindow.postMessage({pose:p},'*');fone.style.rotate=graus?`x ${graus}deg`:'none'};
 const caber=()=>{
+  const c=cheia();document.body.classList.toggle('cheia',c);$('cheia').textContent=c?'Reduzir':'Tela cheia';
+  if(c){fone.style.width=area.clientWidth+'px';fone.style.height=area.clientHeight+'px';fone.style.scale=1;return}
   const deitado=fase!=='menu',l=deitado?780:390,a=deitado?390:780;
   fone.style.width=l+'px';fone.style.height=a+'px';
   fone.style.scale=Math.min(1,(area.clientWidth-6)/(l+30),(area.clientHeight-6)/(a+30));
@@ -67,11 +82,13 @@ const pintar=()=>{
 addEventListener('message',e=>{
   if(e.source!==jogo.contentWindow||typeof e.data?.fase!=='string')return;
   fase=e.data.fase;toque=!!e.data.toque;
-  if(fase==='menu'){clearTimeout(volta);pose(EM_PE,0)}
+  if(fase==='menu'){if(escolha===false)escolha=null;clearTimeout(volta);pose(EM_PE,0)}
   if(fase==='palco-espera')pose(OLHANDO,0);
   pintar();
 });
 const inclinar=(p,g)=>{pose(p,g);clearTimeout(volta);volta=setTimeout(()=>pose(RETO,0),500)};
+$('cheia').onclick=()=>{escolha=!cheia();caber()};
+addEventListener('resize',caber);
 $('testa').onclick=()=>pose(RETO,0);
 $('baixo').onclick=()=>inclinar([180,35],-38);
 $('cima').onclick=()=>inclinar([0,-35],38);

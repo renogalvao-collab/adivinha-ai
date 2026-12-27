@@ -4,7 +4,7 @@ import { efeito } from '../aparelho/efeitos'
 import { ouvirSensor } from '../aparelho/sensor'
 import { manterLigada } from '../aparelho/tela'
 import { DetectorInclinacao, estaNaTesta, type Movimento } from '../logica/inclinacao'
-import { ACERTOS_PARA_COMBO, pontuar, type Registro } from '../logica/pontuacao'
+import { contar as contarPalavras, type Registro } from '../logica/contagem'
 import { Botao, Icone } from '../componentes/basicos'
 import { Palco } from '../componentes/Palco'
 import { TextoGigante } from '../componentes/TextoGigante'
@@ -50,12 +50,12 @@ export function Rodada({ nome, inclinar, negado, novaPalavra, aoTerminar, aoSair
   const responder = useCallback((m: Movimento) => {
     const e = v.current
     if (e.fase !== 'jogando' || e.aviso || e.fim) return
-    e.registros = [...e.registros, { palavra: e.palavra, resultado: m, pontosBase: 1 }]
+    e.registros = [...e.registros, { palavra: e.palavra, resultado: m }]
     e.aviso = m
     e.avisoDesde = performance.now()
     setRegistros(e.registros)
     setAviso(m)
-    efeito(m === 'pulo' ? 'pulo' : pontuar(e.registros).sequencia >= ACERTOS_PARA_COMBO ? 'combo' : 'acerto')
+    efeito(m)
   }, [])
 
   const contar = useCallback(() => {
@@ -132,7 +132,7 @@ export function Rodada({ nome, inclinar, negado, novaPalavra, aoTerminar, aoSair
         e.fim = true
         clearInterval(t)
         efeito('fim')
-        aoTerminar(e.aviso ? e.registros : [...e.registros, { palavra: e.palavra, resultado: 'tempo', pontosBase: 1, naTela: true }])
+        aoTerminar(e.aviso ? e.registros : [...e.registros, { palavra: e.palavra, resultado: 'tempo', naTela: true }])
         return
       }
       if (s !== segundoAntes && s <= 5) efeito('relogio')
@@ -142,8 +142,8 @@ export function Rodada({ nome, inclinar, negado, novaPalavra, aoTerminar, aoSair
     return () => clearInterval(t)
   }, [fase, porToque, proxima, aoTerminar])
 
-  const { total, sequencia, cartas } = pontuar(registros)
-  const emCombo = sequencia >= ACERTOS_PARA_COMBO
+  const { acertos } = contarPalavras(registros)
+  const textoAcertos = `${acertos} ${acertos === 1 ? 'acerto' : 'acertos'}`
 
   if (fase === 'posicionar') {
     return (
@@ -180,12 +180,11 @@ export function Rodada({ nome, inclinar, negado, novaPalavra, aoTerminar, aoSair
     )
   }
   if (aviso) {
-    const pontos = cartas[cartas.length - 1]?.pontos ?? 0
     return (
       <Palco lado={lado} classe={`palco-${aviso}`}>
         <Icone nome={aviso} />
         <strong className="aviso">{aviso === 'acerto' ? 'Acertou!' : 'Pulou!'}</strong>
-        <span className="aviso-extra">{aviso === 'pulo' ? 'Combo zerado' : emCombo ? `Combo! +${pontos}` : `+${pontos}`}</span>
+        <span className="aviso-extra">{textoAcertos}</span>
       </Palco>
     )
   }
@@ -194,7 +193,7 @@ export function Rodada({ nome, inclinar, negado, novaPalavra, aoTerminar, aoSair
       <div className="barra">
         <span className="relogio" aria-label={`${segundos} segundos`}>{segundos}</span>
         <button type="button" className="pausar" onClick={pausar} aria-label="Pausar"><Icone nome="pausa" /></button>
-        <span className="pontos">{emCombo && <b className="selo-combo">COMBO ×2</b>}{total} {total === 1 ? 'ponto' : 'pontos'}</span>
+        <span className="pontos">{textoAcertos}</span>
       </div>
       <div className="palavra" key={registros.length}><TextoGigante>{palavra}</TextoGigante></div>
       {porToque && (

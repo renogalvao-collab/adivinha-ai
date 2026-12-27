@@ -1,31 +1,26 @@
 import { describe, expect, it } from 'vitest'
 import { TEMAS, DIFICULDADES, type Tema } from '../src/dados/temas'
-import { corrigir, pontuar, type Registro, type Resultado } from '../src/logica/pontuacao'
+import { contar, corrigir, type Registro, type Resultado } from '../src/logica/contagem'
 import { montarBaralho, sortear, type Usadas } from '../src/logica/sorteio'
 import { DetectorInclinacao, estaNaTesta, lerOrientacao } from '../src/logica/inclinacao'
 import { acabou, classificacao, confirmarRodada, daVez, type Partida } from '../src/logica/partida'
 
-const jogo = (s: string, base = 1): Registro[] =>
-  [...s].map((c, i) => ({ palavra: `p${i}`, pontosBase: base, resultado: ({ A: 'acerto', P: 'pulo', T: 'tempo' } as Record<string, Resultado>)[c] }))
+const jogo = (s: string): Registro[] =>
+  [...s].map((c, i) => ({ palavra: `p${i}`, resultado: ({ A: 'acerto', P: 'pulo', T: 'tempo' } as Record<string, Resultado>)[c], naTela: c === 'T' }))
 
-describe('pontuação e combo', () => {
-  it('o combo começa no terceiro acerto e continua', () => {
-    expect(pontuar(jogo('AA')).total).toBe(2)
-    expect(pontuar(jogo('AAAA')).cartas.map((c) => c.pontos)).toEqual([1, 1, 2, 2])
-  })
-  it('pular zera o combo e não tira pontos', () => {
-    expect(pontuar(jogo('AAAPAAA')).cartas.map((c) => c.pontos)).toEqual([1, 1, 2, 0, 1, 1, 2])
-  })
-  it('dobra também cartas que valem mais', () => expect(pontuar(jogo('AAA', 3)).total).toBe(12))
-  it('corrigir recalcula o combo inteiro', () => {
-    const r = corrigir(jogo('AAAA'), 1)
-    expect(pontuar(r).cartas.map((c) => c.pontos)).toEqual([1, 0, 1, 1])
-    expect(pontuar(corrigir(r, 1)).total).toBe(6)
+describe('contagem', () => {
+  it('conta acertos e todas as palavras que apareceram', () => expect(contar(jogo('AAAPAT'))).toEqual({ acertos: 4, total: 6 }))
+  it('acertos seguidos não valem mais', () => expect(contar(jogo('AAAAA')).acertos).toBe(5))
+  it('rodada vazia', () => expect(contar([])).toEqual({ acertos: 0, total: 0 }))
+  it('corrigir muda os acertos e mantém o total', () => {
+    const r = corrigir(jogo('AAP'), 2)
+    expect(contar(r)).toEqual({ acertos: 3, total: 3 })
+    expect(corrigir(r, 2)[2].resultado).toBe('pulo')
   })
   it('a palavra que sobrou na tela pode virar acerto e voltar', () => {
-    const r: Registro[] = [{ palavra: 'x', resultado: 'tempo', pontosBase: 1, naTela: true }]
-    expect(corrigir(r, 0)[0].resultado).toBe('acerto')
-    expect(corrigir(corrigir(r, 0), 0)[0].resultado).toBe('tempo')
+    const r = corrigir(jogo('T'), 0)
+    expect(r[0].resultado).toBe('acerto')
+    expect(corrigir(r, 0)[0].resultado).toBe('tempo')
   })
 })
 
@@ -124,11 +119,16 @@ describe('inclinação', () => {
 describe('partida', () => {
   const p: Partida = { tipo: 'individual', participantes: [{ id: 'a', nome: 'A' }, { id: 'b', nome: 'B' }], temas: [], dificuldades: [], rodadas: 1, vez: 0, placar: {}, pendente: null }
   it('alterna a vez, soma e termina', () => {
-    const p1 = confirmarRodada(p, 5)
+    const p1 = confirmarRodada(p, { acertos: 5, total: 9 })
     expect(daVez(p1).id).toBe('b')
-    const p2 = confirmarRodada(p1, 5)
+    const p2 = confirmarRodada(p1, { acertos: 5, total: 6 })
     expect(acabou(p1)).toBe(false)
     expect(acabou(p2)).toBe(true)
     expect(classificacao(p2).map((c) => c.posicao)).toEqual([1, 1])
+  })
+  it('vence quem acerta mais, mesmo vendo mais palavras, e soma as rodadas', () => {
+    let q: Partida = { ...p, rodadas: 2 }
+    for (const [acertos, total] of [[3, 12], [4, 5], [4, 6], [1, 1]]) q = confirmarRodada(q, { acertos, total })
+    expect(classificacao(q).map((c) => [c.participante.id, c.acertos, c.total])).toEqual([['a', 7, 18], ['b', 5, 6]])
   })
 })

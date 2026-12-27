@@ -1,0 +1,10 @@
+{
+  "nome": "Filmes e séries",
+  "ordem": 5,
+  "cor": "#D6246E",
+  "palavras": {
+    "facil": ["Titanic", "O Rei Leão", "Frozen", "Homem-Aranha", "Batman", "Harry Potter", "Shrek", "Toy Story", "Chaves", "Os Simpsons", "Barbie", "Star Wars", "Procurando Nemo", "Jurassic Park", "Velozes e Furiosos", "Avatar", "Esqueceram de Mim", "Branca de Neve", "Vingadores", "Bob Esponja"],
+    "media": ["Tropa de Elite", "Cidade de Deus", "O Auto da Compadecida", "Friends", "Stranger Things", "Round 6", "La Casa de Papel", "Matrix", "Game of Thrones", "Minha Mãe é uma Peça", "Piratas do Caribe", "Breaking Bad", "Divertida Mente", "O Exterminador do Futuro", "A Grande Família", "E.T.", "Rocky", "Pantera Negra", "Crepúsculo", "De Volta para o Futuro"],
+    "dificil": ["Central do Brasil", "Que Horas Ela Volta?", "Bacurau", "O Poderoso Chefão", "Forrest Gump", "Clube da Luta", "Black Mirror", "O Sexto Sentido", "Pulp Fiction", "Parasita", "Ainda Estou Aqui", "Peaky Blinders", "Interestelar", "O Silêncio dos Inocentes", "Lisbela e o Prisioneiro", "The Office", "Carandiru", "Dona Flor e Seus Dois Maridos", "Gladiador", "O Diabo Veste Prada"]
+  }
+}

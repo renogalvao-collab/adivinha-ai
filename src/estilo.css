@@ -144,9 +144,8 @@ ul, ol { list-style: none; }
 .arte { min-height: 230px; border-radius: 20px; background: var(--noite); display: grid; place-items: center; padding: 20px; animation: entra 220ms ease-out; }
 .arte-testa { width: 230px; aspect-ratio: 2; border-radius: 20px; border: 9px solid #fff; background: var(--canario); display: grid; place-items: center; rotate: -4deg; }
 .arte-testa b { font: 900 5.2rem/1 var(--texto); }
-.arte-combo { display: flex; align-items: center; gap: 12px; font: 400 2.6rem/1 var(--placa); }
-.arte-combo b { font-weight: 400; background: var(--certo); color: #fff; border-radius: 14px; padding: 20px 18px; }
-.arte-combo .x2 { background: var(--canario); color: var(--noite); font-size: 3.4rem; rotate: 5deg; }
+.arte-conta { text-align: center; color: var(--creme); font-weight: 900; font-size: 1.9rem; }
+.arte-conta b { display: block; font: 400 7rem/1 var(--placa); color: var(--canario); }
 .arte-inclina { display: grid; gap: 14px; width: 100%; font-weight: 900; font-size: 1.6rem; }
 .arte-inclina span { display: flex; align-items: center; gap: 14px; padding: 18px; border-radius: 14px; }
 .arte-inclina .icone { font-size: 2.6rem; }
@@ -162,7 +161,7 @@ ul, ol { list-style: none; }
 .cartas button { width: 100%; min-height: 64px; padding: 8px 16px; display: flex; align-items: center; gap: 14px; text-align: left; border-radius: 12px; font-size: 1.5rem; font-weight: 900; line-height: 1.05; }
 .cartas .icone { font-size: 1.7rem; }
 .c-palavra { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.c-palavra small { display: block; font-size: 1.05rem; font-weight: 600; }
+.c-palavra small, .quem small { display: block; font-size: 1.05rem; font-weight: 600; }
 .c-acerto { background: #007a45; color: #fff; }
 .c-pulo { background: #ffb066; }
 .c-tempo { background: #e4d6ae; }
@@ -177,9 +176,10 @@ ul, ol { list-style: none; }
 .campeao span { display: block; font-size: 1.4rem; }
 .campeao strong { font: 400 2.5rem/1.05 var(--placa); color: var(--canario); overflow-wrap: anywhere; }
 
-/* Palco: a rodada */
+/* Palco: a rodada. A moldura mede a tela real; o palco ocupa ela inteira. */
+.moldura { position: fixed; inset: 0; overflow: hidden; }
 .palco {
-  position: fixed; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  position: absolute; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center;
   padding: 16px max(22px, var(--seg-e), var(--seg-d), var(--seg-c), var(--seg-b));
   color: var(--noite); touch-action: none;
 }
@@ -199,7 +199,6 @@ ul, ol { list-style: none; }
 .acabando .relogio { justify-self: start; background: var(--pitanga); color: #fff; padding: 4px 14px; border-radius: 12px; }
 .pausar { width: 52px; height: 48px; font-size: 24px; display: grid; place-items: center; opacity: 0.75; }
 .pontos { justify-self: end; display: flex; align-items: center; gap: 12px; }
-.selo-combo { font-weight: 400; background: var(--noite); color: var(--canario); padding: 7px 12px; border-radius: 10px; rotate: -3deg; animation: soco 260ms ease-out; }
 .palavra { flex: 1; min-height: 0; width: 100%; padding: 4px 0; animation: entra 160ms ease-out; }
 .toques { position: absolute; inset: 0; display: flex; z-index: 1; }
 .toques button { flex: 1; display: flex; align-items: flex-end; gap: 10px; padding: 0 26px 14px; font: 900 1.6rem/1 var(--texto); touch-action: none; }

@@ -2,7 +2,7 @@
 
 Jogo de festa: celular na testa, a turma dá as dicas. Funciona sem internet depois da primeira abertura.
 
-**Etapa atual: 1** (modo Clássico, 3 temas, placar).
+**Etapa atual: 1** (modo Clássico, 10 temas, placar). Vence quem acerta mais palavras.
 
 ## Publicar no GitHub Pages (não precisa instalar nada)
 1. No repositório, abra **Settings > Pages**.

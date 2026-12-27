@@ -1,0 +1,10 @@
+{
+  "nome": "Famosos",
+  "ordem": 6,
+  "cor": "#E0A100",
+  "palavras": {
+    "facil": ["Silvio Santos", "Neymar", "Pelé", "Anitta", "Xuxa", "Ivete Sangalo", "Faustão", "Michael Jackson", "Ayrton Senna", "Roberto Carlos", "Luciano Huck", "Ana Maria Braga", "Cristiano Ronaldo", "Messi", "Beyoncé", "Albert Einstein", "Charlie Chaplin", "Pabllo Vittar", "Madonna", "Elvis Presley"],
+    "media": ["Hebe Camargo", "Rodrigo Faro", "Marília Mendonça", "Whindersson Nunes", "Fátima Bernardes", "Tarcísio Meira", "Galvão Bueno", "Paulo Gustavo", "Ludmilla", "Lady Gaga", "Will Smith", "Shakira", "Gisele Bündchen", "Chico Buarque", "Raul Seixas", "Fernanda Montenegro", "Lázaro Ramos", "Wagner Moura", "Freddie Mercury", "Leonardo DiCaprio"],
+    "dificil": ["Machado de Assis", "Carmen Miranda", "Santos Dumont", "Chacrinha", "Dercy Gonçalves", "Elis Regina", "Cartola", "Tim Maia", "Frida Kahlo", "Oscar Niemeyer", "Tarsila do Amaral", "Mazzaropi", "Rita Lee", "Marilyn Monroe", "Leonardo da Vinci", "Grande Otelo", "Maurício de Sousa", "Clarice Lispector", "Zeca Pagodinho", "Alcione"]
+  }
+}

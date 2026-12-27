@@ -35,13 +35,12 @@ const SONS = {
   contagem: () => nota(440, 0, 0.16, 'square'),
   ja: () => { nota(880, 0, 0.4, 'square'); nota(1108, 0, 0.4, 'square', 0.1) },
   acerto: () => [660, 880, 1320].forEach((f, i) => nota(f, i * 0.07, 0.18)),
-  combo: () => [660, 880, 1100, 1320, 1760].forEach((f, i) => nota(f, i * 0.06, 0.22, 'sawtooth', 0.14)),
   pulo: () => nota(420, 0, 0.32, 'sawtooth', 0.18, 130),
   relogio: () => nota(1200, 0, 0.05, 'square', 0.14),
   fim: () => [392, 392, 294].forEach((f, i) => nota(f, i * 0.22, i === 2 ? 0.9 : 0.18, 'sawtooth', 0.22)),
 }
 const VIBRACOES: Partial<Record<keyof typeof SONS, number | number[]>> = {
-  contagem: 40, ja: 150, acerto: [60, 40, 60], combo: [50, 30, 50, 30, 140], pulo: 220, fim: [300, 100, 500],
+  contagem: 40, ja: 150, acerto: [60, 40, 60], pulo: 220, fim: [300, 100, 500],
 }
 
 export function efeito(nome: keyof typeof SONS) {

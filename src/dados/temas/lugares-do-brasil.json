@@ -1,0 +1,10 @@
+{
+  "nome": "Lugares do Brasil",
+  "ordem": 7,
+  "cor": "#00897B",
+  "palavras": {
+    "facil": ["Cristo Redentor", "Pão de Açúcar", "Copacabana", "Amazônia", "Brasília", "São Paulo", "Bahia", "Rio de Janeiro", "Maracanã", "Cataratas do Iguaçu", "Fernando de Noronha", "Pantanal", "Salvador", "Avenida Paulista", "Recife", "Gramado", "Fortaleza", "Manaus", "Florianópolis", "Minas Gerais"],
+    "media": ["Pelourinho", "Porto de Galinhas", "Ouro Preto", "Lençóis Maranhenses", "Elevador Lacerda", "Bonito", "Campos do Jordão", "Beto Carrero World", "Porto Seguro", "Jericoacoara", "Búzios", "Olinda", "Aparecida", "Paraty", "Arcos da Lapa", "Rio São Francisco", "Mercado Municipal", "Belém", "Curitiba", "Balneário Camboriú"],
+    "dificil": ["Chapada Diamantina", "Jalapão", "Ver-o-Peso", "Inhotim", "Congresso Nacional", "Alter do Chão", "Teatro Amazonas", "Morro de São Paulo", "Serra da Capivara", "Chapada dos Veadeiros", "Ilha de Marajó", "Jardim Botânico", "Holambra", "Monte Roraima", "Museu do Ipiranga", "Blumenau", "Caruaru", "Petrópolis", "Oiapoque", "Serra Pelada"]
+  }
+}

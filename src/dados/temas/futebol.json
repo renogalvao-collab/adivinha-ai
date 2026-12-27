@@ -1,0 +1,10 @@
+{
+  "nome": "Futebol",
+  "ordem": 8,
+  "cor": "#4A8C00",
+  "palavras": {
+    "facil": ["Gol", "Pênalti", "Goleiro", "Juiz", "Cartão vermelho", "Cartão amarelo", "Flamengo", "Corinthians", "Palmeiras", "Copa do Mundo", "Chuteira", "Torcida", "Escanteio", "Falta", "Apito", "Trave", "Seleção Brasileira", "Técnico", "Vasco", "Bicicleta"],
+    "media": ["Impedimento", "Bandeirinha", "VAR", "Gandula", "Ronaldinho Gaúcho", "Romário", "Marta", "Drible", "Caneta", "Chapéu", "Gol contra", "Lateral", "Prorrogação", "Pelada", "Libertadores", "Grêmio", "Barreira", "Zagueiro", "Rogério Ceni", "Artilheiro"],
+    "dificil": ["Folha seca", "Gol olímpico", "Frango", "Carrinho", "Mata-mata", "Garrincha", "Sete a um", "Maradona", "Rebaixamento", "Pedalada", "Volante", "Elástico", "Tabela", "Acréscimos", "Meia-lua", "Gol de placa", "Catimba", "Zebra", "Retranca", "Lei do ex"]
+  }
+}
