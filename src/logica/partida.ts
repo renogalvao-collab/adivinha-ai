@@ -11,6 +11,8 @@ export interface Partida {
   temas: string[]
   dificuldades: Dificuldade[]
   rodadas: number
+  /** Segundos por rodada. Fixo na partida inteira, para todos terem o mesmo tempo. */
+  duracao?: number
   /** Quantas vezes já foram jogadas. */
   vez: number
   placar: Record<string, Contagem>

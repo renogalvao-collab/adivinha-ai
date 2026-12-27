@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { DURACOES } from './config'
 import { TEMAS } from './dados/temas'
 import { AJUSTES_PADRAO, guardar, ler, type Ajustes } from './aparelho/guardar'
 import { usarAjustes } from './aparelho/efeitos'
@@ -64,7 +65,7 @@ export function App() {
     setPartida({
       tipo: preparo.tipo,
       participantes: nomear(preparo.tipo === 'individual' ? preparo.individual : preparo.equipes, preparo.tipo),
-      temas: preparo.temas, dificuldades: preparo.dificuldades, rodadas: preparo.rodadas,
+      temas: preparo.temas, dificuldades: preparo.dificuldades, rodadas: preparo.rodadas, duracao: ajustes.duracao,
       vez: 0, placar: {}, pendente: null,
     })
     setTela('vez')
@@ -74,7 +75,7 @@ export function App() {
 
   switch (tela) {
     case 'tutorial':
-      return <Tutorial aoFim={() => { setViuTutorial(true); guardar('viuTutorial', true); setTela(depoisDoTutorial.current) }} />
+      return <Tutorial duracao={ajustes.duracao} aoFim={() => { setViuTutorial(true); guardar('viuTutorial', true); setTela(depoisDoTutorial.current) }} />
     case 'ajustes':
       return <AjustesTela ajustes={ajustes} aoMudar={setAjustes} aoVoltar={() => setTela('inicio')} />
     case 'jogadores':
@@ -87,11 +88,11 @@ export function App() {
       case 'vez':
         return <Vez partida={partida} aoVoltar={() => setTela('inicio')} aoComecar={() => { void entrarNoPalco(); setTela('rodada') }} />
       case 'rodada':
-        return <Rodada nome={daVez(partida).nome} inclinar={ajustes.controle === 'inclinar' && sensorLiberado} negado={ajustes.controle === 'inclinar' && !sensorLiberado} novaPalavra={novaPalavra} aoTerminar={terminarRodada} aoSair={() => setTela('vez')} />
+        return <Rodada duracao={partida.duracao ?? DURACOES[0]} nome={daVez(partida).nome} inclinar={ajustes.controle === 'inclinar' && sensorLiberado} negado={ajustes.controle === 'inclinar' && !sensorLiberado} novaPalavra={novaPalavra} aoTerminar={terminarRodada} aoSair={() => setTela('vez')} />
       case 'resultado':
         return <ResultadoTela partida={partida} aoCorrigir={(pendente) => setPartida({ ...partida, pendente })} aoConfirmar={(rodada) => { setPartida(confirmarRodada(partida, rodada)); setTela('placar') }} />
       case 'placar':
-        return <Placar partida={partida} aoSeguir={() => setTela('vez')} aoInicio={() => setTela('inicio')} aoRevanche={() => { setPartida({ ...partida, vez: 0, placar: {}, pendente: null }); setTela('vez') }} />
+        return <Placar partida={partida} aoSeguir={() => setTela('vez')} aoInicio={() => setTela('inicio')} aoRevanche={() => { setPartida({ ...partida, duracao: ajustes.duracao, vez: 0, placar: {}, pendente: null }); setTela('vez') }} />
     }
   }
   return (

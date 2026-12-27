@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { DURACAO_CLASSICO } from '../config'
 import { efeito } from '../aparelho/efeitos'
 import { ouvirSensor } from '../aparelho/sensor'
 import { manterLigada } from '../aparelho/tela'
@@ -14,8 +13,9 @@ const ESPERA_SENSOR = 1500
 const TEMPO_NA_TESTA = 700
 const TEMPO_AVISO = 550
 
-export function Rodada({ nome, inclinar, negado, novaPalavra, aoTerminar, aoSair }: {
+export function Rodada({ nome, duracao, inclinar, negado, novaPalavra, aoTerminar, aoSair }: {
   nome: string
+  duracao: number
   inclinar: boolean
   /** A permissão do sensor foi recusada. */
   negado: boolean
@@ -29,12 +29,12 @@ export function Rodada({ nome, inclinar, negado, novaPalavra, aoTerminar, aoSair
   const [numero, setNumero] = useState(3)
   const [palavra, setPalavra] = useState('')
   const [aviso, setAviso] = useState<Movimento | null>(null)
-  const [segundos, setSegundos] = useState(DURACAO_CLASSICO)
+  const [segundos, setSegundos] = useState(duracao)
   const [lado, setLado] = useState<1 | -1>(1)
   const [registros, setRegistros] = useState<Registro[]>([])
 
   // Valores lidos a cada leitura do sensor, sem redesenhar a tela.
-  const v = useRef({ fase, aviso, avisoDesde: 0, palavra: '', registros: [] as Registro[], restante: DURACAO_CLASSICO * 1000, fim: false })
+  const v = useRef({ fase, aviso, avisoDesde: 0, palavra: '', registros: [] as Registro[], restante: duracao * 1000, fim: false })
   const detector = useRef(new DetectorInclinacao())
   const calibragem = useRef<number[]>([])
 

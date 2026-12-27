@@ -1,5 +1,5 @@
 import { useState, type CSSProperties } from 'react'
-import { NOME_JOGO } from '../config'
+import { DURACOES, NOME_JOGO } from '../config'
 import { DIFICULDADES, TEMAS, type Dificuldade } from '../dados/temas'
 import type { Ajustes } from '../aparelho/guardar'
 import { contar, corrigir, palavras, type Contagem, type Registro } from '../logica/contagem'
@@ -33,11 +33,11 @@ export function Inicio({ temPartida, aoJogar, aoContinuar, aoTutorial, aoAjustes
   )
 }
 
-export function Tutorial({ aoFim }: { aoFim: () => void }) {
+export function Tutorial({ duracao, aoFim }: { duracao: number; aoFim: () => void }) {
   const [n, setN] = useState(0)
   const paginas = [
     { titulo: 'Celular na testa', texto: 'Segure deitado, com a tela virada para a turma. Só você não vê a palavra.', arte: <div className="arte-testa"><b>GATO</b></div> },
-    { titulo: 'A turma dá as dicas', texto: 'Vale falar quase tudo, menos a palavra. Cada rodada dura 60 segundos. Vence quem acertar mais palavras.', arte: <div className="arte-conta"><b>7</b><span>de 9 palavras</span></div> },
+    { titulo: 'A turma dá as dicas', texto: `Vale falar quase tudo, menos a palavra. Cada rodada dura ${duracao} segundos. Vence quem acertar mais palavras.`, arte: <div className="arte-conta"><b>7</b><span>de 9 palavras</span></div> },
     { titulo: 'Incline para responder', texto: 'Depois volte o celular à posição reta para ver a próxima carta.', arte: <div className="arte-inclina"><span className="sim"><Icone nome="baixo" />Para baixo: acertou</span><span className="nao"><Icone nome="cima" />Para cima: pular</span></div> },
   ]
   const p = paginas[n]
@@ -55,6 +55,8 @@ export function AjustesTela({ ajustes, aoMudar, aoVoltar }: { ajustes: Ajustes; 
   const simNao = [{ id: 'sim', nome: 'Ligado' }, { id: 'nao', nome: 'Desligado' }]
   return (
     <Tela titulo="Ajustes" aoVoltar={aoVoltar}>
+      <Escolha rotulo="Tempo de jogo" opcoes={DURACOES.map((d) => ({ id: d, nome: `${d} segundos` }))} valor={ajustes.duracao} aoMudar={(duracao) => aoMudar({ ...ajustes, duracao })} />
+      <p className="nota">Vale para a próxima partida. Uma partida já começada mantém o tempo dela.</p>
       <Escolha rotulo="Sons" opcoes={simNao} valor={ajustes.som ? 'sim' : 'nao'} aoMudar={(v) => aoMudar({ ...ajustes, som: v === 'sim' })} />
       <Escolha rotulo="Vibração" opcoes={simNao} valor={ajustes.vibracao ? 'sim' : 'nao'} aoMudar={(v) => aoMudar({ ...ajustes, vibracao: v === 'sim' })} />
       {!('vibrate' in navigator) && <p className="nota">Este aparelho não vibra pelo navegador. O jogo usa som e cor.</p>}
@@ -146,6 +148,7 @@ export function Vez({ partida, aoVoltar, aoComecar }: { partida: Partida; aoVolt
       <p className="texto-grande">Passe o celular para</p>
       <p className="nome-da-vez">{daVez(partida).nome}</p>
       <p className="nota">{partida.tipo === 'equipes' ? 'Escolham quem adivinha. O resto da equipe dá as dicas.' : 'Você adivinha. Todo mundo dá as dicas.'}</p>
+      <p className="nota">Tempo: {partida.duracao ?? DURACOES[0]} segundos</p>
     </Tela>
   )
 }

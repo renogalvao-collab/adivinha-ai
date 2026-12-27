@@ -1,3 +1,5 @@
+import { DURACOES } from '../config'
+
 const PREFIXO = 'adivinha-ai:'
 
 export function ler<T>(nome: string, padrao: T): T {
@@ -20,5 +22,7 @@ export interface Ajustes {
   som: boolean
   vibracao: boolean
   controle: 'inclinar' | 'tocar'
+  /** Segundos de cada rodada. */
+  duracao: number
 }
-export const AJUSTES_PADRAO: Ajustes = { som: true, vibracao: true, controle: 'inclinar' }
+export const AJUSTES_PADRAO: Ajustes = { som: true, vibracao: true, controle: 'inclinar', duracao: DURACOES[0] }
