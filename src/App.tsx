@@ -6,18 +6,20 @@ import { usarAjustes } from './aparelho/efeitos'
 import { pedirPermissao } from './aparelho/sensor'
 import { entrarNoPalco, sairDoPalco } from './aparelho/tela'
 import { montarBaralho, sortear, type Usadas } from './logica/sorteio'
-import { acabou, confirmarRodada, daVez, type Modo, type Partida } from './logica/partida'
+import { acabou, confirmarRodada, daVez, NOMES_MODO, type Modo, type Partida } from './logica/partida'
 import type { Registro } from './logica/contagem'
 import { comoTema, type MeuTema } from './logica/turma'
 import { EditarTema, Turma } from './telas/Turma'
 import { confirmarExplosao, acabouBomba, novaBomba, nomeDe, vidasPara, type Explosao, type PartidaBomba } from './logica/bomba'
 import { BombaExplodiu, BombaFim, BombaRodada, BombaVez } from './telas/Bomba'
+import { acusar, sortearImpostor } from './logica/impostor'
+import { Acusar, ImpostorVez, Papeis, Revelar } from './telas/Impostor'
 import { Rodada } from './telas/Rodada'
 import { AjustesTela, Inicio, Jogadores, Modos, Regras, nomear, Placar, PREPARO_PADRAO, ResultadoTela, Temas, Tutorial, Vez, type Preparo } from './telas/Menus'
 
-type NomeTela = 'inicio' | 'tutorial' | 'ajustes' | 'turma' | 'editar' | 'modos' | 'regras' | 'jogadores' | 'temas' | 'vez' | 'rodada' | 'resultado' | 'placar' | 'bombaVez' | 'bomba' | 'bombaExplodiu' | 'bombaFim'
+type NomeTela = 'inicio' | 'tutorial' | 'ajustes' | 'turma' | 'editar' | 'modos' | 'regras' | 'jogadores' | 'temas' | 'vez' | 'rodada' | 'resultado' | 'placar' | 'bombaVez' | 'bomba' | 'bombaExplodiu' | 'bombaFim' | 'papeis' | 'acusar' | 'revelar'
 /** Para onde vai o botão "voltar" do Android. Ausente = fica onde está. */
-const VOLTAR: Partial<Record<NomeTela, NomeTela>> = { tutorial: 'inicio', ajustes: 'inicio', editar: 'turma', modos: 'turma', jogadores: 'inicio', temas: 'jogadores', vez: 'inicio', placar: 'inicio', rodada: 'vez', bombaVez: 'inicio', bomba: 'bombaVez', bombaFim: 'inicio' }
+const VOLTAR: Partial<Record<NomeTela, NomeTela>> = { tutorial: 'inicio', ajustes: 'inicio', editar: 'turma', modos: 'turma', jogadores: 'inicio', temas: 'jogadores', vez: 'inicio', placar: 'inicio', rodada: 'vez', bombaVez: 'inicio', bomba: 'bombaVez', bombaFim: 'inicio', papeis: 'vez', acusar: 'resultado' }
 
 const NENHUMA: string[] = []
 
@@ -84,12 +86,13 @@ export function App() {
     setTela('bombaExplodiu')
   }, [])
 
-  const duracaoDo = (modo?: Modo) => (modo === 'caos' ? ajustes.duracaoCaos : ajustes.duracao)
+  const duracaoDo = (modo?: Modo) => (modo === 'caos' ? ajustes.duracaoCaos : modo === 'impostor' ? ajustes.duracaoImpostor : ajustes.duracao)
   const regrasDaBomba = (pessoas: number) => ({ vidas: ajustes.vidas || vidasPara(pessoas), pavio: ajustes.pavio })
   const comecarPartida = () => {
+    const tipo = preparo.modo === 'impostor' ? 'individual' : preparo.tipo
     const base = {
-      tipo: preparo.tipo,
-      participantes: nomear(preparo.tipo === 'individual' ? preparo.individual : preparo.equipes, preparo.tipo),
+      tipo,
+      participantes: nomear(tipo === 'individual' ? preparo.individual : preparo.equipes, tipo),
       temas: preparo.temas, temasDaTurma: turma.filter((t) => preparo.temas.includes(t.id)).map(comoTema), dificuldades: preparo.dificuldades,
     }
     if (preparo.modo === 'bomba') {
@@ -106,7 +109,7 @@ export function App() {
   }
 
   const emAndamento = bomba && !acabouBomba(bomba) ? `Bomba, começa com ${nomeDe(bomba, bomba.portador)}`
-    : partida && !acabou(partida) ? `${partida.modo === 'caos' ? 'Caos' : 'Clássico'}, vez de ${daVez(partida).nome}` : null
+    : partida && !acabou(partida) ? `${NOMES_MODO[partida.modo ?? 'classico']}, vez de ${daVez(partida).nome}` : null
 
   /** Primeira vez de todas: mostra o tutorial antes. */
   const seguir = (destino: NomeTela) => { depoisDoTutorial.current = destino; setTela(viuTutorial ? destino : 'tutorial') }
@@ -151,13 +154,20 @@ export function App() {
   if (partida) {
     switch (tela) {
       case 'vez':
+        if (partida.modo === 'impostor') return <ImpostorVez partida={partida} aoVoltar={() => setTela('inicio')} aoSeguir={() => { setPartida(sortearImpostor(partida)); setTela('papeis') }} />
         return <Vez partida={partida} aoVoltar={() => setTela('inicio')} aoComecar={() => { void entrarNoPalco(); setTela('rodada') }} />
+      case 'papeis':
+        return <Papeis partida={partida} aoVoltar={() => setTela('vez')} aoPronto={() => { void entrarNoPalco(); setTela('rodada') }} />
+      case 'acusar':
+        return <Acusar partida={partida} aoVoltar={() => setTela('resultado')} aoAcusar={(id) => { setPartida(acusar(partida, id, partida.pendente ?? [])); setTela('revelar') }} />
+      case 'revelar':
+        return <Revelar partida={partida} aoSeguir={() => setTela('placar')} />
       case 'rodada':
         return <Rodada caos={partida.modo === 'caos'} semRegras={partida.semRegras ?? NENHUMA} duracao={partida.duracao ?? DURACOES[0]} nome={daVez(partida).nome} inclinar={ajustes.controle === 'inclinar' && sensorLiberado} negado={ajustes.controle === 'inclinar' && !sensorLiberado} novaPalavra={novaPalavra} aoTerminar={terminarRodada} aoSair={() => setTela('vez')} />
       case 'resultado':
-        return <ResultadoTela partida={partida} aoCorrigir={(pendente) => setPartida({ ...partida, pendente })} aoConfirmar={() => { setPartida(confirmarRodada(partida, partida.pendente ?? [])); setTela('placar') }} />
+        return <ResultadoTela partida={partida} aoCorrigir={(pendente) => setPartida({ ...partida, pendente })} aoConfirmar={() => { if (partida.modo === 'impostor') return setTela('acusar'); setPartida(confirmarRodada(partida, partida.pendente ?? [])); setTela('placar') }} />
       case 'placar':
-        return <Placar partida={partida} aoSeguir={() => setTela('vez')} aoInicio={() => setTela('inicio')} aoRevanche={() => { setPartida({ ...partida, duracao: duracaoDo(partida.modo), vez: 0, placar: {}, pendente: null, historico: [] }); setTela('vez') }} />
+        return <Placar partida={partida} aoSeguir={() => setTela('vez')} aoInicio={() => setTela('inicio')} aoRevanche={() => { setPartida({ ...partida, duracao: duracaoDo(partida.modo), vez: 0, placar: {}, pendente: null, historico: [], impostor: undefined, bonus: {}, casos: [] }); setTela('vez') }} />
     }
   }
   return (

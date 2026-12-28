@@ -1,3 +1,4 @@
+import { acusar, quemDaDicas, sortearImpostor } from '../src/logica/impostor'
 import { acabouBomba, confirmarExplosao, intervaloTique, minutosPrevistos, pavioPara, vidasPara, novaBomba, ordemFinal, proximo, sortearPavio } from '../src/logica/bomba'
 import { describe, expect, it } from 'vitest'
 import { TEMAS, DIFICULDADES, type Tema } from '../src/dados/temas'
@@ -256,4 +257,26 @@ describe('Bomba', () => {
     expect(b.portador).toBe('c')
   })
   it('revanche zera tudo', () => expect(novaBomba(explode(nova(), 'a')).restam).toEqual({ a: 2, b: 2, c: 2 }))
+})
+
+describe('Impostor', () => {
+  const base: Partida = { modo: 'impostor', tipo: 'individual', participantes: ['a', 'b', 'c', 'd'].map((id) => ({ id, nome: id })), temas: [], dificuldades: [], rodadas: 1, vez: 1, placar: {}, pendente: null }
+  const certas = [{ palavra: 'X', resultado: 'acerto' as const }, { palavra: 'Y', resultado: 'pulo' as const }]
+  it('quem adivinha nunca é o impostor, e todos os outros podem ser', () => {
+    expect(quemDaDicas(base).map((p) => p.id)).toEqual(['c', 'd', 'a'])
+    const quem = new Set(Array.from({ length: 300 }, () => sortearImpostor(base).impostor))
+    expect([...quem].sort()).toEqual(['a', 'c', 'd'])
+    expect(sortearImpostor(base, () => 0.9999999).impostor).toBe('a')
+  })
+  it('descobriu: palavras mais 2 pontos', () => {
+    const p = acusar({ ...base, impostor: 'c' }, 'c', certas)
+    expect(classificacao(p)[0]).toMatchObject({ participante: { id: 'b' }, acertos: 1, total: 2, pontos: 3, posicao: 1 })
+    expect(p.vez).toBe(2)
+    expect(p.impostor).toBeUndefined()
+  })
+  it('errou: o impostor leva 2 pontos', () => {
+    const p = acusar({ ...base, impostor: 'c' }, 'd', certas)
+    expect(classificacao(p).map((l) => [l.participante.id, l.pontos])).toEqual([['c', 2], ['b', 1], ['a', 0], ['d', 0]])
+    expect(premiar(p).find((x) => x.titulo === 'Cara de Pau')?.quem).toEqual(['c'])
+  })
 })

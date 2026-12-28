@@ -208,7 +208,7 @@ export function Rodada({ nome, caos, semRegras, duracao, inclinar, negado, novaP
   return (
     <Palco lado={lado} classe={`palco-carta ${segundos <= 10 ? 'acabando' : ''}`} cores={regra && { fundo: regra.cor, texto: regra.texto }}>
       <div className="barra">
-        <span className="relogio" aria-label={`${segundos} segundos`}>{caos && segundos >= 60 ? `${Math.floor(segundos / 60)}:${String(segundos % 60).padStart(2, '0')}` : segundos}</span>
+        <span className="relogio" aria-label={`${segundos} segundos`}>{(caos || duracao > 120) && segundos >= 60 ? `${Math.floor(segundos / 60)}:${String(segundos % 60).padStart(2, '0')}` : segundos}</span>
         <button type="button" className="pausar" onClick={pausar} aria-label="Pausar"><Icone nome="pausa" /></button>
         <span className="pontos">{textoAcertos}</span>
       </div>

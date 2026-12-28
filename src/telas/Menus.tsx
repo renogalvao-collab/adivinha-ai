@@ -1,11 +1,12 @@
 import { useState, type CSSProperties } from 'react'
-import { DURACOES, DURACOES_CAOS, NOME_JOGO } from '../config'
+import { DURACOES, DURACOES_CAOS, DURACOES_IMPOSTOR, NOME_JOGO } from '../config'
 import { DIFICULDADES, TEMAS, type Dificuldade } from '../dados/temas'
 import { comoTema, type MeuTema } from '../logica/turma'
 import type { Ajustes } from '../aparelho/guardar'
 import { contar, corrigir, palavras, type Registro } from '../logica/contagem'
 import { acabou, classificacao, daVez, rodadaAtual, type Modo, type Participante, type Partida } from '../logica/partida'
 import { minutosPrevistos, PAVIOS, pavioPara, VIDAS, vidasPara, type Pavio } from '../logica/bomba'
+import { MINIMO_IMPOSTOR, minutosImpostor } from '../logica/impostor'
 import { premiar } from '../logica/premios'
 import { REGRAS, regraPorId } from '../dados/regras'
 import { IconeRegra } from '../componentes/IconeRegra'
@@ -33,7 +34,7 @@ export function Inicio({ emAndamento, aoModo, aoContinuar, aoTurma, aoTutorial, 
           <button type="button" className="m-classico" onClick={() => aoModo('classico')}><IconeRegra nome="celular" /><strong>Clássico</strong><span>Dicas livres, contra o relógio</span></button>
           <button type="button" className="m-caos" onClick={() => aoModo('caos')}><IconeRegra nome="caos" /><strong>Caos</strong><span>Dicas com regra maluca</span></button>
           <button type="button" className="m-bomba" onClick={() => aoModo('bomba')}><IconeRegra nome="bomba" /><strong>Bomba</strong><span>Acerte e passe antes de explodir</span></button>
-          <div className="m-breve"><IconeRegra nome="mascara" /><strong>Impostor</strong><span>Em breve</span></div>
+          <button type="button" className="m-impostor" onClick={() => aoModo('impostor')}><IconeRegra nome="mascara" /><strong>Impostor</strong><span>Descubra quem está mentindo</span></button>
           <button type="button" className="m-turma" onClick={aoTurma}><IconeRegra nome="turma" /><strong>Minha Turma</strong><span>Jogue com palavras criadas por vocês</span></button>
         </div>
         <div className="linha-botoes">
@@ -87,6 +88,7 @@ export function AjustesTela({ ajustes, aoMudar, aoVoltar }: { ajustes: Ajustes; 
     <Tela titulo="Ajustes" aoVoltar={aoVoltar}>
       <Escolha rotulo="Tempo no Clássico" opcoes={DURACOES.map((d) => ({ id: d, nome: `${d} segundos` }))} valor={ajustes.duracao} aoMudar={(duracao) => aoMudar({ ...ajustes, duracao })} />
       <Escolha rotulo="Tempo no Caos" opcoes={DURACOES_CAOS.map((d) => ({ id: d, nome: `${d / 60} minutos` }))} valor={ajustes.duracaoCaos} aoMudar={(duracaoCaos) => aoMudar({ ...ajustes, duracaoCaos })} />
+      <Escolha rotulo="Tempo no Impostor" opcoes={[...DURACOES_IMPOSTOR].sort((a, b) => a - b).map((d) => ({ id: d, nome: `${d} segundos` }))} valor={ajustes.duracaoImpostor} aoMudar={(duracaoImpostor) => aoMudar({ ...ajustes, duracaoImpostor })} />
       <AjusteBomba ajustes={ajustes} aoMudar={aoMudar} />
       <p className="nota">Vale para a próxima partida. Uma partida já começada mantém o tempo dela.</p>
       <Escolha rotulo="Sons" opcoes={simNao} valor={ajustes.som ? 'sim' : 'nao'} aoMudar={(v) => aoMudar({ ...ajustes, som: v === 'sim' })} />
@@ -137,6 +139,10 @@ export function Modos({ ajustes, aoVoltar, aoEscolher }: { ajustes: Ajustes; aoV
         <strong>Bomba</strong>
         <span>Acertou, passa o celular. Quem estiver com ele na explosão perde uma vida.</span>
       </button>
+      <button type="button" className="modo modo-impostor" onClick={() => aoEscolher('impostor')}>
+        <strong>Impostor</strong>
+        <span>Alguém da turma mente nas dicas. Descubra quem é. Para 4 pessoas ou mais.</span>
+      </button>
     </Tela>
   )
 }
@@ -166,13 +172,16 @@ export function Regras({ preparo, aoMudar, aoVoltar, aoSeguir }: { preparo: Prep
 }
 
 export function Jogadores({ ajustes, aoAjustar, preparo, aoMudar, aoVoltar, aoSeguir }: { ajustes: Ajustes; aoAjustar: (a: Ajustes) => void; preparo: Preparo; aoMudar: (p: Preparo) => void; aoVoltar: () => void; aoSeguir: () => void }) {
-  const campo = preparo.tipo === 'individual' ? 'individual' : 'equipes'
+  const impostor = preparo.modo === 'impostor'
+  const minimo = impostor ? MINIMO_IMPOSTOR : 2
+  const campo = impostor || preparo.tipo === 'individual' ? 'individual' : 'equipes'
   const lista = preparo[campo]
   const limite = campo === 'individual' ? 12 : 6
+  const faltam = minimo - lista.length
   const mudar = (l: Participante[]) => aoMudar({ ...preparo, [campo]: l })
   return (
-    <Tela titulo="Quem joga?" aoVoltar={aoVoltar} rodape={<Botao onClick={aoSeguir}>Escolher temas</Botao>}>
-      <Escolha rotulo="Formato" opcoes={[{ id: 'individual', nome: 'Cada um por si' }, { id: 'equipes', nome: 'Equipes' }]} valor={preparo.tipo} aoMudar={(tipo) => aoMudar({ ...preparo, tipo })} />
+    <Tela titulo="Quem joga?" aoVoltar={aoVoltar} rodape={<Botao disabled={faltam > 0} onClick={aoSeguir}>{faltam > 0 ? `${faltam === 1 ? 'Falta' : 'Faltam'} ${faltam} ${faltam === 1 ? 'jogador' : 'jogadores'}` : 'Escolher temas'}</Botao>}>
+      {impostor ? <p className="nota">O Impostor precisa de {MINIMO_IMPOSTOR} pessoas ou mais, cada uma por si.</p> : <Escolha rotulo="Formato" opcoes={[{ id: 'individual', nome: 'Cada um por si' }, { id: 'equipes', nome: 'Equipes' }]} valor={preparo.tipo} aoMudar={(tipo) => aoMudar({ ...preparo, tipo })} />}
       <ol className="nomes">
         {lista.map((p, i) => (
           <li key={p.id}>
@@ -180,7 +189,7 @@ export function Jogadores({ ajustes, aoAjustar, preparo, aoMudar, aoVoltar, aoSe
               placeholder={campo === 'individual' ? `Jogador ${i + 1}` : `Equipe ${i + 1}`}
               onChange={(e) => mudar(lista.map((x) => (x.id === p.id ? { ...x, nome: e.target.value } : x)))}
               onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} />
-            {lista.length > 2 && <button type="button" aria-label={`Tirar ${p.nome || `nome ${i + 1}`}`} onClick={() => mudar(lista.filter((x) => x.id !== p.id))}><Icone nome="fechar" /></button>}
+            {lista.length > minimo && <button type="button" aria-label={`Tirar ${p.nome || `nome ${i + 1}`}`} onClick={() => mudar(lista.filter((x) => x.id !== p.id))}><Icone nome="fechar" /></button>}
           </li>
         ))}
       </ol>
@@ -190,6 +199,7 @@ export function Jogadores({ ajustes, aoAjustar, preparo, aoMudar, aoVoltar, aoSe
       {preparo.modo === 'bomba'
         ? <><p className="nota">Coloque os nomes na ordem da roda: a bomba passa de um para o outro nessa ordem.</p><AjusteBomba ajustes={ajustes} aoMudar={aoAjustar} pessoas={lista.length} /></>
         : <Escolha rotulo="Rodadas para cada um" opcoes={[1, 2, 3, 5].map((n) => ({ id: n, nome: String(n) }))} valor={preparo.rodadas} aoMudar={(rodadas) => aoMudar({ ...preparo, rodadas })} />}
+      {impostor && faltam <= 0 && <p className="previsao"><strong>Com {lista.length} participantes</strong>Cada um adivinha {preparo.rodadas} {preparo.rodadas === 1 ? 'vez' : 'vezes'}. Partida de uns {minutosImpostor(lista.length, preparo.rodadas, ajustes.duracaoImpostor)} minutos.</p>}
     </Tela>
   )
 }
@@ -267,7 +277,7 @@ export function Placar({ partida, aoSeguir, aoRevanche, aoInicio }: { partida: P
   const fim = acabou(partida)
   const premios = fim ? premiar(partida) : []
   const campeoes = lista.filter((l) => l.posicao === 1)
-  const maximo = Math.max(1, lista[0].acertos)
+  const maximo = Math.max(1, lista[0].pontos)
   return (
     <Tela titulo={fim ? 'Fim de jogo' : 'Placar'} classe={fim ? 'final' : ''}
       rodape={fim
@@ -281,11 +291,11 @@ export function Placar({ partida, aoSeguir, aoRevanche, aoInicio }: { partida: P
       )}
       <ol className="placar">
         {lista.map((l) => (
-          <li key={l.participante.id} className={l.posicao === 1 && l.acertos > 0 ? 'lider' : ''}>
-            <i style={{ width: `${(l.acertos / maximo) * 100}%` }} />
+          <li key={l.participante.id} className={l.posicao === 1 && l.pontos > 0 ? 'lider' : ''}>
+            <i style={{ width: `${(l.pontos / maximo) * 100}%` }} />
             <span className="lugar">{l.posicao}º</span>
-            <span className="quem">{l.participante.nome}<small>{l.total ? `acertou ${l.acertos} de ${l.total} ${palavras(l.total)}` : 'ainda não jogou'}</small></span>
-            <b>{l.acertos}</b>
+            <span className="quem">{l.participante.nome}<small>{l.total ? `acertou ${l.acertos} de ${l.total} ${palavras(l.total)}` : 'ainda não adivinhou'}{l.pontos > l.acertos && ` e ganhou +${l.pontos - l.acertos}`}</small></span>
+            <b>{l.pontos}</b>
           </li>
         ))}
       </ol>

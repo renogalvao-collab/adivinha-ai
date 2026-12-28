@@ -12,7 +12,7 @@ export function premiar(p: Partida): Premio[] {
   const historico = p.historico ?? []
   const pessoas = p.participantes.map((x) => {
     const rodadas = historico.filter((h) => h.id === x.id).map((h) => h.registros)
-    return { nome: x.nome, rodadas, todas: rodadas.flat() }
+    return { id: x.id, nome: x.nome, rodadas, todas: rodadas.flat() }
   })
   type Pessoa = (typeof pessoas)[number]
   const premio = (titulo: string, minimo: number, nota: (x: Pessoa) => number, motivo: (n: number) => string): Premio[] => {
@@ -22,7 +22,11 @@ export function premiar(p: Partida): Premio[] {
     return melhor >= minimo && quem.length <= 2 ? [{ titulo, quem, motivo: motivo(melhor) }] : []
   }
   const acertosMalucos = (r: Registro[]) => r.filter((c) => c.resultado === 'acerto' && c.regra && c.regra !== 'livre').length
+  const casos = p.casos ?? []
+  const vezes = (n: number) => `${n} ${n === 1 ? 'vez' : 'vezes'}`
   return [
+    ...premio('Cara de Pau', 1, (x) => casos.filter((c) => c.impostor === x.id && c.acusado !== x.id).length, (n) => `mentiu e escapou ${vezes(n)}`),
+    ...premio('Detetive', 1, (x) => casos.filter((c) => c.quem === x.id && c.acusado === c.impostor).length, (n) => `achou o impostor ${vezes(n)}`),
     ...premio('Rei do Pulo', 2, (x) => x.todas.filter((r) => r.resultado === 'pulo').length, (n) => `pulou ${n} palavras`),
     ...premio('Rei do Caos', 2, (x) => acertosMalucos(x.todas), (n) => `${n} acertos com regra maluca`),
     ...premio('Foguete', 3, (x) => Math.max(0, ...x.rodadas.map((r) => contar(r).acertos)), (n) => `${n} acertos em uma rodada só`),
