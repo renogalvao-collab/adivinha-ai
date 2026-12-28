@@ -71,6 +71,7 @@ export function AjustesTela({ ajustes, aoMudar, aoVoltar }: { ajustes: Ajustes; 
 
 export interface Preparo {
   modo: Modo
+  semRegras: string[]
   tipo: Partida['tipo']
   individual: Participante[]
   equipes: Participante[]
@@ -80,6 +81,7 @@ export interface Preparo {
 }
 export const PREPARO_PADRAO: Preparo = {
   modo: 'caos',
+  semRegras: [],
   tipo: 'individual',
   individual: [{ id: 'j1', nome: '' }, { id: 'j2', nome: '' }],
   equipes: [{ id: 'e1', nome: 'Time Coxinha' }, { id: 'e2', nome: 'Time Pastel' }],
@@ -102,12 +104,30 @@ export function Modos({ ajustes, aoVoltar, aoEscolher }: { ajustes: Ajustes; aoV
         <strong>Clássico</strong>
         <span>Só a palavra. As dicas são livres. Rodada de {ajustes.duracao} segundos.</span>
       </button>
-      <h2 className="rotulo">As regras do Caos</h2>
+    </Tela>
+  )
+}
+
+export function Regras({ preparo, aoMudar, aoVoltar, aoSeguir }: { preparo: Preparo; aoMudar: (p: Preparo) => void; aoVoltar: () => void; aoSeguir: () => void }) {
+  const fora = preparo.semRegras
+  const ligadas = REGRAS.filter((r) => !fora.includes(r.id)).length
+  const mudar = (semRegras: string[]) => aoMudar({ ...preparo, semRegras })
+  return (
+    <Tela titulo="Quais regras?" aoVoltar={aoVoltar} rodape={<Botao disabled={!ligadas} onClick={aoSeguir}>{ligadas ? `Jogar com ${ligadas} ${ligadas === 1 ? 'regra' : 'regras'}` : 'Escolha uma regra'}</Botao>}>
+      <p className="nota">Toque para ligar ou desligar.</p>
       <ul className="regras">
-        {REGRAS.map((r) => (
-          <li key={r.id} style={{ background: r.cor, color: r.texto }}><IconeRegra nome={r.icone} /><span><b>{r.nome}</b>{r.explicacao}</span></li>
-        ))}
+        {REGRAS.map((r) => {
+          const ligada = !fora.includes(r.id)
+          return (
+            <li key={r.id}>
+              <button type="button" aria-pressed={ligada} style={ligada ? { background: r.cor, color: r.texto } : undefined} onClick={() => mudar(alternar(fora, r.id))}>
+                <IconeRegra nome={r.icone} /><span><b>{r.nome}</b>{r.explicacao}</span><span className="marca">{ligada && <Icone nome="acerto" />}</span>
+              </button>
+            </li>
+          )
+        })}
       </ul>
+      <Botao tipo="leve" onClick={() => mudar(fora.length ? [] : REGRAS.map((r) => r.id))}>{fora.length ? 'Ligar todas' : 'Desligar todas'}</Botao>
     </Tela>
   )
 }

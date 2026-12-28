@@ -9,6 +9,8 @@ export type Modo = 'classico' | 'caos'
 export interface Partida {
   /** Ausente em partidas salvas antes do modo Caos = clássico. */
   modo?: Modo
+  /** Regras do Caos que a turma desligou. */
+  semRegras?: string[]
   tipo: 'individual' | 'equipes'
   participantes: Participante[]
   temas: string[]

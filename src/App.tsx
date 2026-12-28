@@ -9,11 +9,13 @@ import { montarBaralho, sortear, type Usadas } from './logica/sorteio'
 import { acabou, confirmarRodada, daVez, type Modo, type Partida } from './logica/partida'
 import type { Registro } from './logica/contagem'
 import { Rodada } from './telas/Rodada'
-import { AjustesTela, Inicio, Jogadores, Modos, nomear, Placar, PREPARO_PADRAO, ResultadoTela, Temas, Tutorial, Vez, type Preparo } from './telas/Menus'
+import { AjustesTela, Inicio, Jogadores, Modos, Regras, nomear, Placar, PREPARO_PADRAO, ResultadoTela, Temas, Tutorial, Vez, type Preparo } from './telas/Menus'
 
-type NomeTela = 'inicio' | 'tutorial' | 'ajustes' | 'modos' | 'jogadores' | 'temas' | 'vez' | 'rodada' | 'resultado' | 'placar'
+type NomeTela = 'inicio' | 'tutorial' | 'ajustes' | 'modos' | 'regras' | 'jogadores' | 'temas' | 'vez' | 'rodada' | 'resultado' | 'placar'
 /** Para onde vai o botão "voltar" do Android. Ausente = fica onde está. */
-const VOLTAR: Partial<Record<NomeTela, NomeTela>> = { tutorial: 'inicio', ajustes: 'inicio', modos: 'inicio', jogadores: 'modos', temas: 'jogadores', vez: 'inicio', placar: 'inicio', rodada: 'vez' }
+const VOLTAR: Partial<Record<NomeTela, NomeTela>> = { tutorial: 'inicio', ajustes: 'inicio', modos: 'inicio', regras: 'modos', jogadores: 'modos', temas: 'jogadores', vez: 'inicio', placar: 'inicio', rodada: 'vez' }
+
+const NENHUMA: string[] = []
 
 export function App() {
   const [tela, setTela] = useState<NomeTela>('inicio')
@@ -33,13 +35,13 @@ export function App() {
     if (tela !== 'rodada') void sairDoPalco()
     window.scrollTo(0, 0)
     const voltou = () => {
-      const destino = VOLTAR[tela]
+      const destino = tela === 'jogadores' && preparo.modo === 'caos' ? 'regras' : VOLTAR[tela]
       if (destino) setTela(destino)
       if (tela !== 'inicio' && destino !== 'inicio') history.pushState({ jogo: 1 }, '')
     }
     window.addEventListener('popstate', voltou)
     return () => window.removeEventListener('popstate', voltou)
-  }, [tela])
+  }, [tela, preparo.modo])
 
   // Roda dentro do toque no botão "Jogar": é a exigência do iPhone.
   const liberarSensor = () => {
@@ -64,7 +66,7 @@ export function App() {
   const duracaoDo = (modo?: Modo) => (modo === 'caos' ? ajustes.duracaoCaos : ajustes.duracao)
   const comecarPartida = () => {
     setPartida({
-      modo: preparo.modo, tipo: preparo.tipo,
+      modo: preparo.modo, semRegras: preparo.semRegras, tipo: preparo.tipo,
       participantes: nomear(preparo.tipo === 'individual' ? preparo.individual : preparo.equipes, preparo.tipo),
       temas: preparo.temas, dificuldades: preparo.dificuldades, rodadas: preparo.rodadas, duracao: duracaoDo(preparo.modo),
       vez: 0, placar: {}, pendente: null, historico: [],
@@ -72,6 +74,7 @@ export function App() {
     setTela('vez')
   }
 
+  const antesDosJogadores = preparo.modo === 'caos' ? 'regras' : 'modos'
   const emAndamento = partida !== null && !acabou(partida)
 
   switch (tela) {
@@ -80,9 +83,11 @@ export function App() {
     case 'ajustes':
       return <AjustesTela ajustes={ajustes} aoMudar={setAjustes} aoVoltar={() => setTela('inicio')} />
     case 'jogadores':
-      return <Jogadores preparo={preparo} aoMudar={setPreparo} aoVoltar={() => setTela('modos')} aoSeguir={() => setTela('temas')} />
+      return <Jogadores preparo={preparo} aoMudar={setPreparo} aoVoltar={() => setTela(antesDosJogadores)} aoSeguir={() => setTela('temas')} />
     case 'modos':
-      return <Modos ajustes={ajustes} aoVoltar={() => setTela('inicio')} aoEscolher={(modo) => { setPreparo({ ...preparo, modo }); setTela('jogadores') }} />
+      return <Modos ajustes={ajustes} aoVoltar={() => setTela('inicio')} aoEscolher={(modo) => { setPreparo({ ...preparo, modo }); setTela(modo === 'caos' ? 'regras' : 'jogadores') }} />
+    case 'regras':
+      return <Regras preparo={preparo} aoMudar={setPreparo} aoVoltar={() => setTela('modos')} aoSeguir={() => setTela('jogadores')} />
     case 'temas':
       return <Temas preparo={preparo} aoMudar={setPreparo} aoVoltar={() => setTela('jogadores')} aoSeguir={comecarPartida} />
   }
@@ -91,7 +96,7 @@ export function App() {
       case 'vez':
         return <Vez partida={partida} aoVoltar={() => setTela('inicio')} aoComecar={() => { void entrarNoPalco(); setTela('rodada') }} />
       case 'rodada':
-        return <Rodada caos={partida.modo === 'caos'} duracao={partida.duracao ?? DURACOES[0]} nome={daVez(partida).nome} inclinar={ajustes.controle === 'inclinar' && sensorLiberado} negado={ajustes.controle === 'inclinar' && !sensorLiberado} novaPalavra={novaPalavra} aoTerminar={terminarRodada} aoSair={() => setTela('vez')} />
+        return <Rodada caos={partida.modo === 'caos'} semRegras={partida.semRegras ?? NENHUMA} duracao={partida.duracao ?? DURACOES[0]} nome={daVez(partida).nome} inclinar={ajustes.controle === 'inclinar' && sensorLiberado} negado={ajustes.controle === 'inclinar' && !sensorLiberado} novaPalavra={novaPalavra} aoTerminar={terminarRodada} aoSair={() => setTela('vez')} />
       case 'resultado':
         return <ResultadoTela partida={partida} aoCorrigir={(pendente) => setPartida({ ...partida, pendente })} aoConfirmar={() => { setPartida(confirmarRodada(partida, partida.pendente ?? [])); setTela('placar') }} />
       case 'placar':

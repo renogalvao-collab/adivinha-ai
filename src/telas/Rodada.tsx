@@ -16,9 +16,10 @@ const ESPERA_SENSOR = 1500
 const TEMPO_NA_TESTA = 700
 const TEMPO_AVISO = 550
 
-export function Rodada({ nome, caos, duracao, inclinar, negado, novaPalavra, aoTerminar, aoSair }: {
+export function Rodada({ nome, caos, semRegras, duracao, inclinar, negado, novaPalavra, aoTerminar, aoSair }: {
   nome: string
   caos: boolean
+  semRegras: string[]
   duracao: number
   inclinar: boolean
   /** A permissão do sensor foi recusada. */
@@ -49,13 +50,13 @@ export function Rodada({ nome, caos, duracao, inclinar, negado, novaPalavra, aoT
     v.current.aviso = null
     v.current.palavra = novaPalavra()
     if (caos) {
-      const r = sortearRegra(REGRAS, v.current.regra)
+      const r = sortearRegra(REGRAS.filter((x) => !semRegras.includes(x.id)), v.current.regra)
       v.current.regra = r.id
       setRegra(r)
     }
     setAviso(null)
     setPalavra(v.current.palavra)
-  }, [novaPalavra, caos])
+  }, [novaPalavra, caos, semRegras])
 
   const responder = useCallback((m: Movimento) => {
     const e = v.current

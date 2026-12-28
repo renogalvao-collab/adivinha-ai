@@ -155,6 +155,23 @@ describe('modo Caos', () => {
   })
 })
 
+describe('regras escolhidas pela turma', () => {
+  const de = (...ids: string[]) => REGRAS.filter((r) => ids.includes(r.id))
+  const tirar = (n: number, regras: typeof REGRAS) => { const o: string[] = []; for (let i = 0; i < n; i++) o.push(sortearRegra(regras, o[i - 1]).id); return o }
+  it('só saem as escolhidas', () => {
+    expect([...new Set(tirar(500, de('mimica', 'cantando')))].sort()).toEqual(['cantando', 'mimica'])
+  })
+  it('uma regra só, maluca ou Livre, funciona', () => {
+    expect(new Set(tirar(50, de('sons')))).toEqual(new Set(['sons']))
+    expect(new Set(tirar(50, de('livre')))).toEqual(new Set(['livre']))
+  })
+  it('a Livre continua em 40% mesmo com poucas regras', () => {
+    const livres = tirar(20000, de('livre', 'vilao')).filter((x) => x === 'livre').length / 20000
+    expect(livres).toBeGreaterThan(0.38)
+    expect(livres).toBeLessThan(0.42)
+  })
+})
+
 describe('prêmios', () => {
   const p: Partida = { tipo: 'individual', participantes: [{ id: 'a', nome: 'Ana' }, { id: 'b', nome: 'Beto' }], temas: [], dificuldades: [], rodadas: 1, vez: 0, placar: {}, pendente: null }
   const titulos = (x: Partida) => Object.fromEntries(premiar(x).map((y) => [y.titulo, y.quem.join()]))
