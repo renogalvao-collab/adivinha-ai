@@ -6,7 +6,7 @@ import { Botao, Icone, Tela } from '../componentes/basicos'
 
 const novoId = () => `turma-${Date.now().toString(36)}`
 
-export function Turma({ temas, aoMudar, aoAbrir, aoJogar, aoVoltar }: { aoJogar: (id: string) => void; temas: MeuTema[]; aoMudar: (t: MeuTema[]) => void; aoAbrir: (id: string) => void; aoVoltar: () => void }) {
+export function Turma({ temas, aoMudar, aoAbrir, aoJogar, aoAjuda, aoVoltar }: { aoAjuda: () => void; aoJogar: (id: string) => void; temas: MeuTema[]; aoMudar: (t: MeuTema[]) => void; aoAbrir: (id: string) => void; aoVoltar: () => void }) {
   const [colando, setColando] = useState(false)
   const [texto, setTexto] = useState('')
   const recebido = deTexto(texto)
@@ -16,7 +16,7 @@ export function Turma({ temas, aoMudar, aoAbrir, aoJogar, aoVoltar }: { aoJogar:
     aoAbrir(id)
   }
   return (
-    <Tela titulo="Minha Turma" aoVoltar={aoVoltar} rodape={<Botao onClick={() => criar({ nome: '', palavras: [] })}>{temas.length ? 'Criar outro tema' : 'Criar tema'}</Botao>}>
+    <Tela titulo="Minha Turma" aoVoltar={aoVoltar} aoAjuda={aoAjuda} rodape={<Botao onClick={() => criar({ nome: '', palavras: [] })}>{temas.length ? 'Criar outro tema' : 'Criar tema'}</Botao>}>
       {temas.length === 0 && (
         <>
           <p className="texto-grande">Joguem com as palavras de vocês: amigos, bordões e piadas internas.</p>

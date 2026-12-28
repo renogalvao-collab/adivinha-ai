@@ -206,6 +206,22 @@ ul, ol { list-style: none; }
 .quem-perde [aria-checked='true'] { background: var(--noite); color: #fff; }
 .exemplo b { overflow-wrap: anywhere; }
 
+/* Como joga */
+.ajuda { flex: none; margin-left: auto; min-height: 44px; padding: 0 14px; border-radius: 12px; background: var(--vinho); color: #fff; font: 900 1.15rem/1 var(--texto); }
+.lista-guias { display: grid; gap: 10px; }
+.lista-guias button { display: flex; align-items: center; gap: 16px; padding: 16px; border-radius: 18px; text-align: left; line-height: 1.15; }
+.lista-guias .icone-regra { position: static; translate: none; flex: none; font-size: 44px; }
+.lista-guias strong { display: block; margin-bottom: 4px; font: 400 1.35rem/1.05 var(--placa); }
+.lista-guias .m-turma { background: var(--anil); color: #fff; }
+.cena { display: grid; gap: 10px; }
+.cena-carta { padding: 18px 14px 14px; border-radius: 18px; background: var(--canario); text-align: center; }
+.cena-carta b { display: block; font: 900 3.8rem/1.05 var(--texto); text-transform: uppercase; }
+.cena-carta span { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 8px; padding: 10px; border-radius: 12px; font: 400 1.2rem/1 var(--placa); }
+.cena ul { display: grid; gap: 8px; }
+.cena li { justify-self: start; max-width: 88%; padding: 10px 16px; border-radius: 16px 16px 16px 4px; background: #fff; font-weight: 900; font-size: 1.35rem; line-height: 1.15; }
+.cena li:nth-child(even) { justify-self: end; border-radius: 16px 16px 4px 16px; }
+.cena small { display: block; font: 600 1.1rem/1.2 var(--texto); }
+
 /* Impostor */
 .miolo, .rodape { overflow-wrap: anywhere; }
 .opcoes button { overflow-wrap: normal; }

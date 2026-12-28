@@ -10,7 +10,7 @@ export function Botao({ children, onClick, tipo = 'principal', disabled }: { chi
 }
 
 /** Tela comum de cardápio: título em cima, conteúdo que rola, botão fixo embaixo. */
-export function Tela({ titulo, aoVoltar, rodape, children, classe = '' }: { titulo: string; aoVoltar?: () => void; rodape?: ReactNode; children: ReactNode; classe?: string }) {
+export function Tela({ titulo, aoVoltar, aoAjuda, rodape, children, classe = '' }: { titulo: string; aoVoltar?: () => void; aoAjuda?: () => void; rodape?: ReactNode; children: ReactNode; classe?: string }) {
   return (
     <main className={`tela ${classe}`}>
       <header className="topo">
@@ -18,6 +18,7 @@ export function Tela({ titulo, aoVoltar, rodape, children, classe = '' }: { titu
           <button type="button" className="voltar" onClick={aoVoltar} aria-label="Voltar"><Icone nome="voltar" /></button>
         )}
         <h1>{titulo}</h1>
+        {aoAjuda && <button type="button" className="ajuda" onClick={aoAjuda}>Como joga</button>}
       </header>
       <div className="miolo">{children}</div>
       {rodape && <footer className="rodape">{rodape}</footer>}

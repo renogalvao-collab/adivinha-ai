@@ -14,12 +14,14 @@ import { confirmarExplosao, acabouBomba, novaBomba, nomeDe, vidasPara, type Expl
 import { BombaExplodiu, BombaFim, BombaRodada, BombaVez } from './telas/Bomba'
 import { acusar, sortearImpostor } from './logica/impostor'
 import { Acusar, ImpostorVez, Papeis, Revelar } from './telas/Impostor'
+import type { Guiado } from './dados/guias'
+import { ComoJoga, GuiaDoModo } from './telas/ComoJoga'
 import { Rodada } from './telas/Rodada'
 import { AjustesTela, Inicio, Jogadores, Modos, Regras, nomear, Placar, PREPARO_PADRAO, ResultadoTela, Temas, Tutorial, Vez, type Preparo } from './telas/Menus'
 
-type NomeTela = 'inicio' | 'tutorial' | 'ajustes' | 'turma' | 'editar' | 'modos' | 'regras' | 'jogadores' | 'temas' | 'vez' | 'rodada' | 'resultado' | 'placar' | 'bombaVez' | 'bomba' | 'bombaExplodiu' | 'bombaFim' | 'papeis' | 'acusar' | 'revelar'
+type NomeTela = 'inicio' | 'tutorial' | 'ajustes' | 'turma' | 'editar' | 'modos' | 'regras' | 'jogadores' | 'temas' | 'vez' | 'rodada' | 'resultado' | 'placar' | 'bombaVez' | 'bomba' | 'bombaExplodiu' | 'bombaFim' | 'papeis' | 'acusar' | 'revelar' | 'comoJoga' | 'guia'
 /** Para onde vai o botão "voltar" do Android. Ausente = fica onde está. */
-const VOLTAR: Partial<Record<NomeTela, NomeTela>> = { tutorial: 'inicio', ajustes: 'inicio', editar: 'turma', modos: 'turma', jogadores: 'inicio', temas: 'jogadores', vez: 'inicio', placar: 'inicio', rodada: 'vez', bombaVez: 'inicio', bomba: 'bombaVez', bombaFim: 'inicio', papeis: 'vez', acusar: 'resultado' }
+const VOLTAR: Partial<Record<NomeTela, NomeTela>> = { tutorial: 'inicio', ajustes: 'inicio', editar: 'turma', modos: 'turma', jogadores: 'inicio', temas: 'jogadores', vez: 'inicio', placar: 'inicio', rodada: 'vez', bombaVez: 'inicio', bomba: 'bombaVez', bombaFim: 'inicio', papeis: 'vez', acusar: 'resultado', comoJoga: 'inicio' }
 
 const NENHUMA: string[] = []
 
@@ -34,6 +36,9 @@ export function App() {
   const [editando, setEditando] = useState('')
   const [antesDaTurma, setAntesDaTurma] = useState<NomeTela>('inicio')
   const [viuTutorial, setViuTutorial] = useState(() => ler('viuTutorial', false))
+  /** Modos cuja explicação já foi vista: ela abre sozinha só na primeira vez. */
+  const [guias, setGuias] = useState<Guiado[]>(() => ler('guias', []))
+  const [guia, setGuia] = useState<{ modo: Guiado; volta: NomeTela; segue: NomeTela }>({ modo: 'classico', volta: 'inicio', segue: 'inicio' })
   const [sensorLiberado, setSensorLiberado] = useState(true)
   /** A partida está sendo montada a partir de um tema da turma. */
   const [pelaTurma, setPelaTurma] = useState(false)
@@ -52,13 +57,13 @@ export function App() {
     if (tela !== 'rodada' && tela !== 'bomba') void sairDoPalco()
     window.scrollTo(0, 0)
     const voltou = () => {
-      const destino = tela === 'jogadores' ? antesDosJogadores : tela === 'regras' ? antesDoModo : tela === 'turma' ? antesDaTurma : VOLTAR[tela]
+      const destino = tela === 'jogadores' ? antesDosJogadores : tela === 'regras' ? antesDoModo : tela === 'guia' ? guia.volta : tela === 'turma' ? antesDaTurma : VOLTAR[tela]
       if (destino) setTela(destino)
       if (tela !== 'inicio' && destino !== 'inicio') history.pushState({ jogo: 1 }, '')
     }
     window.addEventListener('popstate', voltou)
     return () => window.removeEventListener('popstate', voltou)
-  }, [tela, antesDosJogadores, antesDoModo, antesDaTurma])
+  }, [tela, antesDosJogadores, antesDoModo, antesDaTurma, guia.volta])
 
   // Roda dentro do toque que escolhe o modo: é a exigência do iPhone.
   const liberarSensor = () => {
@@ -114,28 +119,50 @@ export function App() {
 
   /** Primeira vez de todas: mostra o tutorial antes. */
   const seguir = (destino: NomeTela) => { depoisDoTutorial.current = destino; setTela(viuTutorial ? destino : 'tutorial') }
-  const escolherModo = (modo: Modo) => { setPreparo((p) => ({ ...p, modo })); seguir(modo === 'caos' ? 'regras' : 'jogadores') }
+  const abrirGuia = (modo: Guiado, volta: NomeTela, segue: NomeTela = volta) => { setGuia({ modo, volta, segue }); setTela('guia') }
+  const lerGuia = (modo: Guiado) => { if (!guias.includes(modo)) { setGuias([...guias, modo]); guardar('guias', [...guias, modo]) } }
+  const escolherModo = (modo: Modo, volta: NomeTela) => {
+    setPreparo((p) => ({ ...p, modo }))
+    const destino = modo === 'caos' ? 'regras' : 'jogadores'
+    if (guias.includes(modo)) return seguir(destino)
+    setGuia({ modo, volta, segue: destino })
+    seguir('guia')
+  }
   const abrirTurma = () => { setAntesDaTurma(tela); setTela('turma') }
   const temaEditado = turma.find((t) => t.id === editando)
 
   switch (tela) {
+    case 'comoJoga':
+      return <ComoJoga ajustes={ajustes} aoVoltar={() => setTela('inicio')} aoBasico={() => { depoisDoTutorial.current = 'comoJoga'; setTela('tutorial') }} aoAbrir={(m) => abrirGuia(m, 'comoJoga')} />
+    case 'guia': {
+      const daLista = guia.volta === 'comoJoga'
+      return <GuiaDoModo modo={guia.modo} ajustes={ajustes} aoVoltar={() => setTela(guia.volta)} botao={daLista ? 'Jogar agora' : 'Entendi'} aoSeguir={() => {
+        lerGuia(guia.modo)
+        if (!daLista) return setTela(guia.segue)
+        if (guia.modo === 'turma') { setAntesDaTurma('inicio'); return setTela('turma') }
+        liberarSensor()
+        setPelaTurma(false)
+        setPreparo({ ...preparo, modo: guia.modo })
+        setTela(guia.modo === 'caos' ? 'regras' : 'jogadores')
+      }} />
+    }
     case 'turma':
-      return <Turma temas={turma} aoMudar={(t) => { void navigator.storage?.persist?.(); setTurma(t) }} aoJogar={(id) => { liberarSensor(); setPelaTurma(true); setPreparo({ ...preparo, temas: [id] }); setTela('modos') }} aoAbrir={(id) => { setEditando(id); setTela('editar') }} aoVoltar={() => setTela(antesDaTurma)} />
+      return <Turma aoAjuda={() => abrirGuia('turma', 'turma')} temas={turma} aoMudar={(t) => { void navigator.storage?.persist?.(); setTurma(t) }} aoJogar={(id) => { liberarSensor(); setPelaTurma(true); setPreparo({ ...preparo, temas: [id] }); setTela('modos') }} aoAbrir={(id) => { setEditando(id); setTela('editar') }} aoVoltar={() => setTela(antesDaTurma)} />
     case 'editar':
       if (!temaEditado) break
       return <EditarTema key={editando} tema={temaEditado} aoMudar={(t) => setTurma(turma.map((x) => (x.id === t.id ? t : x)))}
         aoVoltar={() => { if (!temaEditado.nome.trim() && !temaEditado.palavras.length) setTurma((l) => l.filter((x) => x.id !== editando || x.palavras.length > 0)); setTela('turma') }}
         aoApagar={() => { setTurma(turma.filter((x) => x.id !== editando)); setPreparo({ ...preparo, temas: preparo.temas.filter((x) => x !== editando) }); setTela('turma') }} />
     case 'tutorial':
-      return <Tutorial ajustes={ajustes} aoFim={() => { setViuTutorial(true); guardar('viuTutorial', true); setTela(depoisDoTutorial.current) }} />
+      return <Tutorial aoFim={() => { setViuTutorial(true); guardar('viuTutorial', true); setTela(depoisDoTutorial.current) }} />
     case 'ajustes':
       return <AjustesTela ajustes={ajustes} aoMudar={setAjustes} aoVoltar={() => setTela('inicio')} />
     case 'jogadores':
-      return <Jogadores ajustes={ajustes} aoAjustar={setAjustes} preparo={preparo} aoMudar={setPreparo} aoVoltar={() => setTela(antesDosJogadores)} aoSeguir={() => setTela('temas')} />
+      return <Jogadores aoAjuda={() => abrirGuia(preparo.modo, 'jogadores')} ajustes={ajustes} aoAjustar={setAjustes} preparo={preparo} aoMudar={setPreparo} aoVoltar={() => setTela(antesDosJogadores)} aoSeguir={() => setTela('temas')} />
     case 'modos':
-      return <Modos ajustes={ajustes} aoVoltar={() => setTela('turma')} aoEscolher={escolherModo} />
+      return <Modos ajustes={ajustes} aoVoltar={() => setTela('turma')} aoEscolher={(modo) => escolherModo(modo, 'modos')} />
     case 'regras':
-      return <Regras preparo={preparo} aoMudar={setPreparo} aoVoltar={() => setTela(antesDoModo)} aoSeguir={() => setTela('jogadores')} />
+      return <Regras aoAjuda={() => abrirGuia('caos', 'regras')} preparo={preparo} aoMudar={setPreparo} aoVoltar={() => setTela(antesDoModo)} aoSeguir={() => setTela('jogadores')} />
     case 'temas':
       return <Temas turma={turma} aoTurma={abrirTurma} preparo={preparo} aoMudar={setPreparo} aoVoltar={() => setTela('jogadores')} aoSeguir={comecarPartida} />
   }
@@ -174,9 +201,9 @@ export function App() {
   return (
     <Inicio
       emAndamento={emAndamento}
-      aoModo={(modo) => { liberarSensor(); setPelaTurma(false); escolherModo(modo) }}
+      aoModo={(modo) => { liberarSensor(); setPelaTurma(false); escolherModo(modo, 'inicio') }}
       aoContinuar={() => { liberarSensor(); setTela(bomba ? (bomba.pendente ? 'bombaExplodiu' : 'bombaVez') : partida?.pendente ? 'resultado' : 'vez') }}
-      aoTutorial={() => { depoisDoTutorial.current = 'inicio'; setTela('tutorial') }}
+      aoTutorial={() => setTela('comoJoga')}
       aoTurma={abrirTurma}
       aoAjustes={() => setTela('ajustes')}
     />

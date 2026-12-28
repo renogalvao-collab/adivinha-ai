@@ -46,11 +46,10 @@ export function Inicio({ emAndamento, aoModo, aoContinuar, aoTurma, aoTutorial, 
   )
 }
 
-export function Tutorial({ ajustes, aoFim }: { ajustes: Ajustes; aoFim: () => void }) {
+export function Tutorial({ aoFim }: { aoFim: () => void }) {
   const [n, setN] = useState(0)
   const paginas = [
-    { titulo: 'Celular na testa', texto: 'Segure deitado, com a tela virada para a turma. Só você não vê a palavra.', arte: <div className="arte-testa"><b>GATO</b></div> },
-    { titulo: 'A turma dá as dicas', texto: `Vale falar quase tudo, menos a palavra. A rodada dura ${ajustes.duracao} segundos no Clássico e ${ajustes.duracaoCaos / 60} minutos no Caos. Vence quem acertar mais palavras.`, arte: <div className="arte-conta"><b>7</b><span>de 9 palavras</span></div> },
+    { titulo: 'Celular na testa', texto: 'Segure deitado, com a tela virada para a turma. Só você não vê a palavra. Todo mundo dá dicas para você adivinhar.', arte: <div className="arte-testa"><b>GATO</b></div> },
     { titulo: 'Incline para responder', texto: 'Depois volte o celular à posição reta para ver a próxima carta.', arte: <div className="arte-inclina"><span className="sim"><Icone nome="cima" />Para cima: acertou</span><span className="nao"><Icone nome="baixo" />Para baixo: pular</span></div> },
   ]
   const p = paginas[n]
@@ -150,12 +149,12 @@ export function Modos({ ajustes, aoVoltar, aoEscolher }: { ajustes: Ajustes; aoV
   )
 }
 
-export function Regras({ preparo, aoMudar, aoVoltar, aoSeguir }: { preparo: Preparo; aoMudar: (p: Preparo) => void; aoVoltar: () => void; aoSeguir: () => void }) {
+export function Regras({ aoAjuda, preparo, aoMudar, aoVoltar, aoSeguir }: { aoAjuda: () => void; preparo: Preparo; aoMudar: (p: Preparo) => void; aoVoltar: () => void; aoSeguir: () => void }) {
   const fora = preparo.semRegras
   const ligadas = REGRAS.filter((r) => !fora.includes(r.id)).length
   const mudar = (semRegras: string[]) => aoMudar({ ...preparo, semRegras })
   return (
-    <Tela titulo="Quais regras?" aoVoltar={aoVoltar} rodape={<Botao disabled={!ligadas} onClick={aoSeguir}>{ligadas ? `Jogar com ${ligadas} ${ligadas === 1 ? 'regra' : 'regras'}` : 'Escolha uma regra'}</Botao>}>
+    <Tela titulo="Quais regras?" aoVoltar={aoVoltar} aoAjuda={aoAjuda} rodape={<Botao disabled={!ligadas} onClick={aoSeguir}>{ligadas ? `Jogar com ${ligadas} ${ligadas === 1 ? 'regra' : 'regras'}` : 'Escolha uma regra'}</Botao>}>
       <p className="nota">Toque para ligar ou desligar.</p>
       <ul className="regras">
         {REGRAS.map((r) => {
@@ -174,7 +173,7 @@ export function Regras({ preparo, aoMudar, aoVoltar, aoSeguir }: { preparo: Prep
   )
 }
 
-export function Jogadores({ ajustes, aoAjustar, preparo, aoMudar, aoVoltar, aoSeguir }: { ajustes: Ajustes; aoAjustar: (a: Ajustes) => void; preparo: Preparo; aoMudar: (p: Preparo) => void; aoVoltar: () => void; aoSeguir: () => void }) {
+export function Jogadores({ aoAjuda, ajustes, aoAjustar, preparo, aoMudar, aoVoltar, aoSeguir }: { aoAjuda: () => void; ajustes: Ajustes; aoAjustar: (a: Ajustes) => void; preparo: Preparo; aoMudar: (p: Preparo) => void; aoVoltar: () => void; aoSeguir: () => void }) {
   const impostor = preparo.modo === 'impostor'
   const rodadas = impostor ? preparo.rodadasImpostor : preparo.rodadas
   const minimo = impostor ? MINIMO_IMPOSTOR : 2
@@ -184,7 +183,7 @@ export function Jogadores({ ajustes, aoAjustar, preparo, aoMudar, aoVoltar, aoSe
   const faltam = minimo - lista.length
   const mudar = (l: Participante[]) => aoMudar({ ...preparo, [campo]: l })
   return (
-    <Tela titulo="Quem joga?" aoVoltar={aoVoltar} rodape={<Botao disabled={faltam > 0} onClick={aoSeguir}>{faltam > 0 ? `${faltam === 1 ? 'Falta' : 'Faltam'} ${faltam} ${faltam === 1 ? 'jogador' : 'jogadores'}` : 'Escolher temas'}</Botao>}>
+    <Tela titulo="Quem joga?" aoVoltar={aoVoltar} aoAjuda={aoAjuda} rodape={<Botao disabled={faltam > 0} onClick={aoSeguir}>{faltam > 0 ? `${faltam === 1 ? 'Falta' : 'Faltam'} ${faltam} ${faltam === 1 ? 'jogador' : 'jogadores'}` : 'Escolher temas'}</Botao>}>
       {impostor ? <p className="nota">O Impostor precisa de {MINIMO_IMPOSTOR} pessoas ou mais, cada uma por si.</p> : <Escolha rotulo="Formato" opcoes={[{ id: 'individual', nome: 'Cada um por si' }, { id: 'equipes', nome: 'Equipes' }]} valor={preparo.tipo} aoMudar={(tipo) => aoMudar({ ...preparo, tipo })} />}
       <ol className="nomes">
         {lista.map((p, i) => (
