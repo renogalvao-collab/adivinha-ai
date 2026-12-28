@@ -1,6 +1,7 @@
 import { useState, type CSSProperties } from 'react'
 import { DURACOES, DURACOES_CAOS, NOME_JOGO } from '../config'
 import { DIFICULDADES, TEMAS, type Dificuldade } from '../dados/temas'
+import { comoTema, type MeuTema } from '../logica/turma'
 import type { Ajustes } from '../aparelho/guardar'
 import { contar, corrigir, palavras, type Registro } from '../logica/contagem'
 import { acabou, classificacao, daVez, rodadaAtual, type Modo, type Participante, type Partida } from '../logica/partida'
@@ -11,7 +12,7 @@ import { Botao, Escolha, Icone, Tela } from '../componentes/basicos'
 
 const GIROS = [-7, 5, -3, 8, -5, 4]
 
-export function Inicio({ temPartida, aoJogar, aoContinuar, aoTutorial, aoAjustes }: { temPartida: boolean; aoJogar: () => void; aoContinuar: () => void; aoTutorial: () => void; aoAjustes: () => void }) {
+export function Inicio({ temPartida, aoJogar, aoContinuar, aoTutorial, aoTurma, aoAjustes }: { aoTurma: () => void; temPartida: boolean; aoJogar: () => void; aoContinuar: () => void; aoTutorial: () => void; aoAjustes: () => void }) {
   const nome = NOME_JOGO.split(' ')
   return (
     <main className="inicio">
@@ -27,6 +28,7 @@ export function Inicio({ temPartida, aoJogar, aoContinuar, aoTutorial, aoAjustes
       <nav>
         {temPartida && <Botao onClick={aoContinuar}>Continuar partida</Botao>}
         <Botao tipo={temPartida ? 'leve' : 'principal'} onClick={aoJogar}>{temPartida ? 'Nova partida' : 'Jogar'}</Botao>
+        <Botao tipo="leve" onClick={aoTurma}>Minha Turma</Botao>
         <div className="linha-botoes">
           <Botao tipo="leve" onClick={aoTutorial}>Como joga</Botao>
           <Botao tipo="leve" onClick={aoAjustes}>Ajustes</Botao>
@@ -163,21 +165,24 @@ function alternar<T>(lista: T[], item: T): T[] {
   return lista.includes(item) ? lista.filter((x) => x !== item) : [...lista, item]
 }
 
-export function Temas({ preparo, aoMudar, aoVoltar, aoSeguir }: { preparo: Preparo; aoMudar: (p: Preparo) => void; aoVoltar: () => void; aoSeguir: () => void }) {
-  const todos = TEMAS.every((t) => preparo.temas.includes(t.id))
-  const pronto = preparo.temas.length > 0 && preparo.dificuldades.length > 0
+export function Temas({ turma, aoTurma, preparo, aoMudar, aoVoltar, aoSeguir }: { turma: MeuTema[]; aoTurma: () => void; preparo: Preparo; aoMudar: (p: Preparo) => void; aoVoltar: () => void; aoSeguir: () => void }) {
+  const lista = [...turma.filter((t) => t.palavras.length).map(comoTema), ...TEMAS]
+  const marcados = lista.filter((t) => preparo.temas.includes(t.id))
+  const todos = marcados.length === lista.length
+  const pronto = marcados.length > 0 && (preparo.dificuldades.length > 0 || marcados.every((t) => t.semDificuldade))
   return (
-    <Tela titulo="Temas" aoVoltar={aoVoltar} rodape={<Botao disabled={!pronto} onClick={aoSeguir}>{pronto ? 'Começar' : preparo.temas.length ? 'Escolha a dificuldade' : 'Escolha um tema'}</Botao>}>
+    <Tela titulo="Temas" aoVoltar={aoVoltar} rodape={<Botao disabled={!pronto} onClick={aoSeguir}>{pronto ? 'Começar' : marcados.length ? 'Escolha a dificuldade' : 'Escolha um tema'}</Botao>}>
       <p className="nota">Marque quantos quiser: as cartas se misturam.</p>
-      <Botao tipo="leve" onClick={() => aoMudar({ ...preparo, temas: todos ? [] : TEMAS.map((t) => t.id) })}>{todos ? 'Desmarcar todos' : 'Misturar todos'}</Botao>
+      <Botao tipo="leve" onClick={() => aoMudar({ ...preparo, temas: todos ? [] : lista.map((t) => t.id) })}>{todos ? 'Desmarcar todos' : 'Misturar todos'}</Botao>
       <div className="temas">
-        {TEMAS.map((t) => (
-          <button type="button" key={t.id} aria-pressed={preparo.temas.includes(t.id)} style={{ background: t.cor }} onClick={() => aoMudar({ ...preparo, temas: alternar(preparo.temas, t.id) })}>
-            <span>{t.nome}</span>
+        {lista.map((t) => (
+          <button type="button" key={t.id} className={t.semDificuldade ? 'tema-meu' : undefined} aria-pressed={preparo.temas.includes(t.id)} style={{ background: t.cor }} onClick={() => aoMudar({ ...preparo, temas: alternar(preparo.temas, t.id) })}>
+            <span>{t.nome}{t.semDificuldade && <small>Minha Turma, {t.palavras.facil.length} {palavras(t.palavras.facil.length)}</small>}</span>
             <span className="marca">{preparo.temas.includes(t.id) && <Icone nome="acerto" />}</span>
           </button>
         ))}
       </div>
+      <Botao tipo="leve" onClick={aoTurma}>{turma.length ? 'Editar Minha Turma' : 'Criar tema da turma'}</Botao>
       <div className="escolha">
         <span className="rotulo">Dificuldade</span>
         <div className="opcoes">

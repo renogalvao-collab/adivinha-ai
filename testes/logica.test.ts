@@ -6,6 +6,7 @@ import { DetectorInclinacao, estaNaTesta, lerOrientacao } from '../src/logica/in
 import { REGRAS } from '../src/dados/regras'
 import { sortearRegra } from '../src/logica/regras'
 import { premiar } from '../src/logica/premios'
+import { comoTema, deTexto, juntarPalavras, nomeLivre, paraTexto } from '../src/logica/turma'
 import { acabou, classificacao, confirmarRodada, daVez, type Partida } from '../src/logica/partida'
 
 const jogo = (s: string): Registro[] =>
@@ -182,5 +183,29 @@ describe('prêmios', () => {
   it('sem motivo, sem prêmio; partida antiga não quebra', () => {
     expect(premiar(p)).toEqual([])
     expect(premiar(confirmarRodada(p, []))).toEqual([])
+  })
+})
+
+describe('Minha Turma', () => {
+  const familia = { id: 'm1', nome: 'Família', palavras: ['Tio Zé', 'Churrasco queimado', 'Vovó no TikTok'] }
+  it('separa, limpa e não repete palavras', () => {
+    expect(juntarPalavras(['Ana'], ' ana,  Tio   Zé ; Bia\n\n,Tio Zé')).toEqual(['Ana', 'Tio Zé', 'Bia'])
+    expect(juntarPalavras([], 'x'.repeat(80))[0]).toHaveLength(30)
+  })
+  it('enviar e colar devolve o mesmo tema, mesmo com texto em volta', () => {
+    const m = paraTexto(familia, 'https://exemplo')
+    const esperado = { nome: 'Família', palavras: familia.palavras }
+    expect(deTexto(m)).toEqual(esperado)
+    expect(deTexto(`[28/12 10:03] Ana: ${m.replace(/\n/g, '\r\n')}`)).toEqual(esperado)
+  })
+  it('lista solta serve, texto vazio não', () => {
+    expect(deTexto('Bia, Caio')).toEqual({ nome: 'Tema recebido', palavras: ['Bia', 'Caio'] })
+    expect(deTexto('  \n ')).toBeNull()
+  })
+  it('nome repetido ganha número', () => expect(nomeLivre('família', [familia])).toBe('família 2'))
+  it('entra no sorteio em qualquer dificuldade e junto com outros temas', () => {
+    expect(montarBaralho([comoTema(familia)], [])).toHaveLength(3)
+    expect(montarBaralho([comoTema(familia)], ['dificil'])).toHaveLength(3)
+    expect(montarBaralho([comoTema(familia), TEMAS[0]], ['facil'])).toHaveLength(23)
   })
 })

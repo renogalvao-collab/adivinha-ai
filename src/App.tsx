@@ -8,12 +8,14 @@ import { entrarNoPalco, sairDoPalco } from './aparelho/tela'
 import { montarBaralho, sortear, type Usadas } from './logica/sorteio'
 import { acabou, confirmarRodada, daVez, type Modo, type Partida } from './logica/partida'
 import type { Registro } from './logica/contagem'
+import { comoTema, type MeuTema } from './logica/turma'
+import { EditarTema, Turma } from './telas/Turma'
 import { Rodada } from './telas/Rodada'
 import { AjustesTela, Inicio, Jogadores, Modos, Regras, nomear, Placar, PREPARO_PADRAO, ResultadoTela, Temas, Tutorial, Vez, type Preparo } from './telas/Menus'
 
-type NomeTela = 'inicio' | 'tutorial' | 'ajustes' | 'modos' | 'regras' | 'jogadores' | 'temas' | 'vez' | 'rodada' | 'resultado' | 'placar'
+type NomeTela = 'inicio' | 'tutorial' | 'ajustes' | 'turma' | 'editar' | 'modos' | 'regras' | 'jogadores' | 'temas' | 'vez' | 'rodada' | 'resultado' | 'placar'
 /** Para onde vai o botão "voltar" do Android. Ausente = fica onde está. */
-const VOLTAR: Partial<Record<NomeTela, NomeTela>> = { tutorial: 'inicio', ajustes: 'inicio', modos: 'inicio', regras: 'modos', jogadores: 'modos', temas: 'jogadores', vez: 'inicio', placar: 'inicio', rodada: 'vez' }
+const VOLTAR: Partial<Record<NomeTela, NomeTela>> = { tutorial: 'inicio', ajustes: 'inicio', editar: 'turma', modos: 'inicio', regras: 'modos', jogadores: 'modos', temas: 'jogadores', vez: 'inicio', placar: 'inicio', rodada: 'vez' }
 
 const NENHUMA: string[] = []
 
@@ -22,12 +24,16 @@ export function App() {
   const [ajustes, setAjustes] = useState<Ajustes>(() => ({ ...AJUSTES_PADRAO, ...ler('ajustes', {}) }))
   const [preparo, setPreparo] = useState<Preparo>(() => ({ ...PREPARO_PADRAO, ...ler('preparo', {}) }))
   const [partida, setPartida] = useState<Partida | null>(() => ler('partida-v2', null))
+  const [turma, setTurma] = useState<MeuTema[]>(() => ler('turma', []))
+  const [editando, setEditando] = useState('')
+  const [antesDaTurma, setAntesDaTurma] = useState<NomeTela>('inicio')
   const [viuTutorial, setViuTutorial] = useState(() => ler('viuTutorial', false))
   const [sensorLiberado, setSensorLiberado] = useState(true)
   const depoisDoTutorial = useRef<NomeTela>('inicio')
 
   useEffect(() => { usarAjustes(ajustes); guardar('ajustes', ajustes) }, [ajustes])
   useEffect(() => guardar('preparo', preparo), [preparo])
+  useEffect(() => guardar('turma', turma), [turma])
   useEffect(() => guardar('partida-v2', partida), [partida])
 
   useEffect(() => {
@@ -35,13 +41,13 @@ export function App() {
     if (tela !== 'rodada') void sairDoPalco()
     window.scrollTo(0, 0)
     const voltou = () => {
-      const destino = tela === 'jogadores' && preparo.modo === 'caos' ? 'regras' : VOLTAR[tela]
+      const destino = tela === 'jogadores' && preparo.modo === 'caos' ? 'regras' : tela === 'turma' ? antesDaTurma : VOLTAR[tela]
       if (destino) setTela(destino)
       if (tela !== 'inicio' && destino !== 'inicio') history.pushState({ jogo: 1 }, '')
     }
     window.addEventListener('popstate', voltou)
     return () => window.removeEventListener('popstate', voltou)
-  }, [tela, preparo.modo])
+  }, [tela, preparo.modo, antesDaTurma])
 
   // Roda dentro do toque no botão "Jogar": é a exigência do iPhone.
   const liberarSensor = () => {
@@ -49,8 +55,8 @@ export function App() {
   }
 
   const baralho = useMemo(
-    () => (partida ? montarBaralho(TEMAS.filter((t) => partida.temas.includes(t.id)), partida.dificuldades) : []),
-    [partida?.temas, partida?.dificuldades], // eslint-disable-line
+    () => (partida ? montarBaralho([...TEMAS, ...(partida.temasDaTurma ?? [])].filter((t) => partida.temas.includes(t.id)), partida.dificuldades) : []),
+    [partida?.temas, partida?.dificuldades, partida?.temasDaTurma], // eslint-disable-line
   )
   const novaPalavra = useCallback(() => {
     const s = sortear(baralho, ler<Usadas>('usadas', {}))
@@ -68,7 +74,7 @@ export function App() {
     setPartida({
       modo: preparo.modo, semRegras: preparo.semRegras, tipo: preparo.tipo,
       participantes: nomear(preparo.tipo === 'individual' ? preparo.individual : preparo.equipes, preparo.tipo),
-      temas: preparo.temas, dificuldades: preparo.dificuldades, rodadas: preparo.rodadas, duracao: duracaoDo(preparo.modo),
+      temas: preparo.temas, temasDaTurma: turma.filter((t) => preparo.temas.includes(t.id)).map(comoTema), dificuldades: preparo.dificuldades, rodadas: preparo.rodadas, duracao: duracaoDo(preparo.modo),
       vez: 0, placar: {}, pendente: null, historico: [],
     })
     setTela('vez')
@@ -77,7 +83,17 @@ export function App() {
   const antesDosJogadores = preparo.modo === 'caos' ? 'regras' : 'modos'
   const emAndamento = partida !== null && !acabou(partida)
 
+  const abrirTurma = () => { setAntesDaTurma(tela); setTela('turma') }
+  const temaEditado = turma.find((t) => t.id === editando)
+
   switch (tela) {
+    case 'turma':
+      return <Turma temas={turma} aoMudar={(t) => { void navigator.storage?.persist?.(); setTurma(t) }} aoAbrir={(id) => { setEditando(id); setTela('editar') }} aoVoltar={() => setTela(antesDaTurma)} />
+    case 'editar':
+      if (!temaEditado) break
+      return <EditarTema key={editando} tema={temaEditado} aoMudar={(t) => setTurma(turma.map((x) => (x.id === t.id ? t : x)))}
+        aoVoltar={() => { if (!temaEditado.nome.trim() && !temaEditado.palavras.length) setTurma((l) => l.filter((x) => x.id !== editando || x.palavras.length > 0)); setTela('turma') }}
+        aoApagar={() => { setTurma(turma.filter((x) => x.id !== editando)); setPreparo({ ...preparo, temas: preparo.temas.filter((x) => x !== editando) }); setTela('turma') }} />
     case 'tutorial':
       return <Tutorial ajustes={ajustes} aoFim={() => { setViuTutorial(true); guardar('viuTutorial', true); setTela(depoisDoTutorial.current) }} />
     case 'ajustes':
@@ -89,7 +105,7 @@ export function App() {
     case 'regras':
       return <Regras preparo={preparo} aoMudar={setPreparo} aoVoltar={() => setTela('modos')} aoSeguir={() => setTela('jogadores')} />
     case 'temas':
-      return <Temas preparo={preparo} aoMudar={setPreparo} aoVoltar={() => setTela('jogadores')} aoSeguir={comecarPartida} />
+      return <Temas turma={turma} aoTurma={abrirTurma} preparo={preparo} aoMudar={setPreparo} aoVoltar={() => setTela('jogadores')} aoSeguir={comecarPartida} />
   }
   if (partida) {
     switch (tela) {
@@ -109,6 +125,7 @@ export function App() {
       aoJogar={() => { liberarSensor(); depoisDoTutorial.current = 'modos'; setTela(viuTutorial ? 'modos' : 'tutorial') }}
       aoContinuar={() => { liberarSensor(); setTela(partida?.pendente ? 'resultado' : 'vez') }}
       aoTutorial={() => { depoisDoTutorial.current = 'inicio'; setTela('tutorial') }}
+      aoTurma={abrirTurma}
       aoAjustes={() => setTela('ajustes')}
     />
   )

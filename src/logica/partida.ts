@@ -1,4 +1,4 @@
-import type { Dificuldade } from '../dados/temas'
+import type { Dificuldade, Tema } from '../dados/temas'
 import { contar, somar, type Contagem, type Registro } from './contagem'
 
 export interface Participante {
@@ -14,6 +14,8 @@ export interface Partida {
   tipo: 'individual' | 'equipes'
   participantes: Participante[]
   temas: string[]
+  /** Cópia dos temas da turma no início: editar ou apagar depois não afeta a partida. */
+  temasDaTurma?: Tema[]
   dificuldades: Dificuldade[]
   rodadas: number
   /** Segundos por rodada. Fixo na partida inteira, para todos terem o mesmo tempo. */

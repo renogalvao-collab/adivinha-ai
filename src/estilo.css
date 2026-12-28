@@ -163,6 +163,23 @@ ul, ol { list-style: none; }
 .premios b { font: 400 1.35rem/1.1 var(--placa); color: var(--canario); }
 .premios strong { font-size: 1.6rem; font-weight: 900; overflow-wrap: anywhere; }
 
+/* Minha Turma */
+.temas .tema-meu { background: var(--noite); color: var(--canario); text-shadow: none; overflow-wrap: anywhere; }
+.tema-meu small { display: block; margin-top: 4px; font: 600 1.15rem/1.1 var(--texto); color: var(--creme); }
+.tema-meu > b { flex: none; font: 900 1.2rem var(--texto); color: var(--creme); }
+.tema-meu .marca { border-color: var(--canario); }
+.temas .tema-meu[aria-pressed='true'] .marca { background: var(--canario); }
+.campo, .colar { display: grid; gap: 8px; }
+.campo input, textarea { width: 100%; padding: 14px 16px; border: 0; border-radius: 12px; background: #fff; color: var(--noite); font: 600 1.4rem/1.25 var(--texto); user-select: text; -webkit-user-select: text; resize: vertical; }
+.campo input { font-weight: 900; font-size: 1.5rem; }
+.campo ::placeholder { color: #75698f; font-weight: 600; }
+.recado { font-weight: 900; color: #00703f; }
+.recado:empty { display: none; }
+.fichas { display: flex; flex-wrap: wrap; gap: 8px; }
+.fichas li { display: flex; align-items: center; max-width: 100%; padding-left: 14px; border-radius: 12px; background: #f1dfae; font-weight: 900; font-size: 1.3rem; overflow-wrap: anywhere; line-height: 1.05; }
+.fichas button { width: 46px; height: 46px; flex: none; display: grid; place-items: center; font-size: 16px; }
+.apagar { min-height: 52px; color: #b00d30; font-weight: 900; text-decoration: underline; text-underline-offset: 4px; }
+
 /* Tutorial */
 .arte { min-height: 230px; border-radius: 20px; background: var(--noite); display: grid; place-items: center; padding: 20px; animation: entra 220ms ease-out; }
 .arte-testa { width: 230px; aspect-ratio: 2; border-radius: 20px; border: 9px solid #fff; background: var(--canario); display: grid; place-items: center; rotate: -4deg; }

@@ -10,9 +10,11 @@ export type Usadas = Record<string, string[]>
 
 const chave = (p: string) => p.toLocaleLowerCase('pt-BR')
 
+const TODAS: Dificuldade[] = ['facil', 'media', 'dificil']
+
 export function montarBaralho(temas: Tema[], dificuldades: Dificuldade[]): Carta[] {
   return temas.flatMap((t) =>
-    dificuldades.flatMap((d) => t.palavras[d].map((palavra) => ({ palavra, temaId: t.id, dificuldade: d }))),
+    (t.semDificuldade ? TODAS : dificuldades).flatMap((d) => t.palavras[d].map((palavra) => ({ palavra, temaId: t.id, dificuldade: d }))),
   )
 }
 

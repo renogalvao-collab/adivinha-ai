@@ -31,4 +31,5 @@ O modo sem internet só funciona no link publicado, não neste modo de teste.
 - **Nome do jogo:** `src/config.ts`. O ícone é o arquivo `public/icone.svg` e os PNGs ao lado.
 - **Palavras:** `src/dados/temas/`. Cada arquivo é um tema; um arquivo novo vira um tema novo.
 - **Regras do Caos:** `src/dados/regras.json` (nome, cor e chance de cada uma sair).
+- **Minha Turma:** os temas criados no jogo ficam só no aparelho de quem criou.
 - **Testes:** `npm test`.

@@ -9,6 +9,8 @@ export interface Tema {
   nome: string
   ordem: number
   cor: string
+  /** Temas da turma não têm nível: entram em qualquer dificuldade. */
+  semDificuldade?: boolean
   palavras: Record<Dificuldade, string[]>
 }
 
