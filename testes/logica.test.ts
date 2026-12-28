@@ -1,3 +1,4 @@
+import { acabouBomba, confirmarExplosao, intervaloTique, novaBomba, ordemFinal, proximo, sortearPavio } from '../src/logica/bomba'
 import { describe, expect, it } from 'vitest'
 import { TEMAS, DIFICULDADES, type Tema } from '../src/dados/temas'
 import { contar, corrigir, type Registro, type Resultado } from '../src/logica/contagem'
@@ -208,4 +209,38 @@ describe('Minha Turma', () => {
     expect(montarBaralho([comoTema(familia)], ['dificil'])).toHaveLength(3)
     expect(montarBaralho([comoTema(familia), TEMAS[0]], ['facil'])).toHaveLength(23)
   })
+})
+
+describe('Bomba', () => {
+  const nova = (vidas = 2) => novaBomba({ tipo: 'individual', participantes: ['a', 'b', 'c'].map((id) => ({ id, nome: id })), temas: ['animais'], dificuldades: ['facil'], vidas })
+  const explode = (b: ReturnType<typeof nova>, quem: string, acertos = {}) => confirmarExplosao({ ...b, pendente: { quem, palavra: 'X', acertos } }, quem)
+  it('tempo sempre entre 30 e 75 segundos', () => {
+    expect(sortearPavio(() => 0)).toBe(30000)
+    expect(sortearPavio(() => 1)).toBe(75000)
+  })
+  it('o tique acelera até o fim', () => {
+    expect(intervaloTique(60, 60)).toBe(1000)
+    expect(intervaloTique(0, 60)).toBe(170)
+  })
+  it('perde vida, sai do jogo e a bomba pula quem saiu', () => {
+    let b = explode(nova(), 'b', { a: 2 })
+    expect(b.restam).toEqual({ a: 2, b: 1, c: 2 })
+    expect(b.portador).toBe('b')
+    expect(b.pendente).toBeNull()
+    b = explode(b, 'b', { a: 1 })
+    expect(b.sairam).toEqual(['b'])
+    expect(b.portador).toBe('c')
+    expect(proximo(b, 'a')).toBe('c')
+    expect(b.acertos.a).toBe(3)
+    expect(acabouBomba(b)).toBe(false)
+    b = explode(explode(b, 'c'), 'c')
+    expect(acabouBomba(b)).toBe(true)
+    expect(ordemFinal(b).map((p) => p.id)).toEqual(['a', 'c', 'b'])
+  })
+  it('engano não tira vida', () => {
+    const b = confirmarExplosao({ ...nova(), pendente: { quem: 'c', palavra: '', acertos: {} } }, null)
+    expect(b.restam).toEqual({ a: 2, b: 2, c: 2 })
+    expect(b.portador).toBe('c')
+  })
+  it('revanche zera tudo', () => expect(novaBomba(explode(nova(), 'a')).restam).toEqual({ a: 2, b: 2, c: 2 }))
 })

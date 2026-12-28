@@ -5,6 +5,7 @@ import { comoTema, type MeuTema } from '../logica/turma'
 import type { Ajustes } from '../aparelho/guardar'
 import { contar, corrigir, palavras, type Registro } from '../logica/contagem'
 import { acabou, classificacao, daVez, rodadaAtual, type Modo, type Participante, type Partida } from '../logica/partida'
+import { VIDAS } from '../logica/bomba'
 import { premiar } from '../logica/premios'
 import { REGRAS, regraPorId } from '../dados/regras'
 import { IconeRegra } from '../componentes/IconeRegra'
@@ -31,9 +32,9 @@ export function Inicio({ emAndamento, aoModo, aoContinuar, aoTurma, aoTutorial, 
         <div className="modos">
           <button type="button" className="m-classico" onClick={() => aoModo('classico')}><IconeRegra nome="celular" /><strong>Clássico</strong><span>Dicas livres, contra o relógio</span></button>
           <button type="button" className="m-caos" onClick={() => aoModo('caos')}><IconeRegra nome="caos" /><strong>Caos</strong><span>Dicas com regra maluca</span></button>
-          <button type="button" className="m-turma" onClick={aoTurma}><IconeRegra nome="turma" /><strong>Minha Turma</strong><span>Jogue com palavras criadas por vocês</span></button>
-          <div className="m-breve"><IconeRegra nome="bomba" /><strong>Bomba</strong><span>Em breve</span></div>
+          <button type="button" className="m-bomba" onClick={() => aoModo('bomba')}><IconeRegra nome="bomba" /><strong>Bomba</strong><span>Acerte e passe antes de explodir</span></button>
           <div className="m-breve"><IconeRegra nome="mascara" /><strong>Impostor</strong><span>Em breve</span></div>
+          <button type="button" className="m-turma" onClick={aoTurma}><IconeRegra nome="turma" /><strong>Minha Turma</strong><span>Jogue com palavras criadas por vocês</span></button>
         </div>
         <div className="linha-botoes">
           <Botao tipo="leve" onClick={aoTutorial}>Como joga</Botao>
@@ -86,6 +87,8 @@ export interface Preparo {
   temas: string[]
   dificuldades: Dificuldade[]
   rodadas: number
+  /** Vidas no modo Bomba. */
+  vidas: number
 }
 export const PREPARO_PADRAO: Preparo = {
   modo: 'caos',
@@ -96,6 +99,7 @@ export const PREPARO_PADRAO: Preparo = {
   temas: ['animais'],
   dificuldades: ['facil', 'media'],
   rodadas: 2,
+  vidas: 3,
 }
 export const nomear = (ps: Participante[], tipo: Partida['tipo']) =>
   ps.map((p, i) => ({ ...p, nome: p.nome.trim() || `${tipo === 'individual' ? 'Jogador' : 'Equipe'} ${i + 1}` }))
@@ -112,6 +116,10 @@ export function Modos({ ajustes, aoVoltar, aoEscolher }: { ajustes: Ajustes; aoV
       <button type="button" className="modo modo-classico" onClick={() => aoEscolher('classico')}>
         <strong>Clássico</strong>
         <span>Só a palavra. As dicas são livres. Rodada de {ajustes.duracao} segundos.</span>
+      </button>
+      <button type="button" className="modo modo-bomba" onClick={() => aoEscolher('bomba')}>
+        <strong>Bomba</strong>
+        <span>Acertou, passa o celular. Quem estiver com ele na explosão perde uma vida.</span>
       </button>
     </Tela>
   )
@@ -163,7 +171,9 @@ export function Jogadores({ preparo, aoMudar, aoVoltar, aoSeguir }: { preparo: P
       {lista.length < limite && (
         <Botao tipo="leve" onClick={() => mudar([...lista, { id: `${campo[0]}${Date.now()}`, nome: '' }])}>{campo === 'individual' ? 'Mais um jogador' : 'Mais uma equipe'}</Botao>
       )}
-      <Escolha rotulo="Rodadas para cada um" opcoes={[1, 2, 3, 5].map((n) => ({ id: n, nome: String(n) }))} valor={preparo.rodadas} aoMudar={(rodadas) => aoMudar({ ...preparo, rodadas })} />
+      {preparo.modo === 'bomba'
+        ? <><p className="nota">Coloque os nomes na ordem da roda: a bomba passa de um para o outro nessa ordem.</p><Escolha rotulo="Vidas para cada um" opcoes={VIDAS.map((n) => ({ id: n, nome: String(n) }))} valor={preparo.vidas} aoMudar={(vidas) => aoMudar({ ...preparo, vidas })} /></>
+        : <Escolha rotulo="Rodadas para cada um" opcoes={[1, 2, 3, 5].map((n) => ({ id: n, nome: String(n) }))} valor={preparo.rodadas} aoMudar={(rodadas) => aoMudar({ ...preparo, rodadas })} />}
     </Tela>
   )
 }

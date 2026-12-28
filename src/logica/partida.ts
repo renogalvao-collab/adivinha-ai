@@ -5,7 +5,7 @@ export interface Participante {
   id: string
   nome: string
 }
-export type Modo = 'classico' | 'caos'
+export type Modo = 'classico' | 'caos' | 'bomba'
 export interface Partida {
   /** Ausente em partidas salvas antes do modo Caos = clássico. */
   modo?: Modo

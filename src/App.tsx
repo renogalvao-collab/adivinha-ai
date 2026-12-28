@@ -10,12 +10,14 @@ import { acabou, confirmarRodada, daVez, type Modo, type Partida } from './logic
 import type { Registro } from './logica/contagem'
 import { comoTema, type MeuTema } from './logica/turma'
 import { EditarTema, Turma } from './telas/Turma'
+import { confirmarExplosao, acabouBomba, novaBomba, nomeDe, type Explosao, type PartidaBomba } from './logica/bomba'
+import { BombaExplodiu, BombaFim, BombaRodada, BombaVez } from './telas/Bomba'
 import { Rodada } from './telas/Rodada'
 import { AjustesTela, Inicio, Jogadores, Modos, Regras, nomear, Placar, PREPARO_PADRAO, ResultadoTela, Temas, Tutorial, Vez, type Preparo } from './telas/Menus'
 
-type NomeTela = 'inicio' | 'tutorial' | 'ajustes' | 'turma' | 'editar' | 'modos' | 'regras' | 'jogadores' | 'temas' | 'vez' | 'rodada' | 'resultado' | 'placar'
+type NomeTela = 'inicio' | 'tutorial' | 'ajustes' | 'turma' | 'editar' | 'modos' | 'regras' | 'jogadores' | 'temas' | 'vez' | 'rodada' | 'resultado' | 'placar' | 'bombaVez' | 'bomba' | 'bombaExplodiu' | 'bombaFim'
 /** Para onde vai o botão "voltar" do Android. Ausente = fica onde está. */
-const VOLTAR: Partial<Record<NomeTela, NomeTela>> = { tutorial: 'inicio', ajustes: 'inicio', editar: 'turma', modos: 'turma', jogadores: 'inicio', temas: 'jogadores', vez: 'inicio', placar: 'inicio', rodada: 'vez' }
+const VOLTAR: Partial<Record<NomeTela, NomeTela>> = { tutorial: 'inicio', ajustes: 'inicio', editar: 'turma', modos: 'turma', jogadores: 'inicio', temas: 'jogadores', vez: 'inicio', placar: 'inicio', rodada: 'vez', bombaVez: 'inicio', bomba: 'bombaVez', bombaFim: 'inicio' }
 
 const NENHUMA: string[] = []
 
@@ -24,6 +26,8 @@ export function App() {
   const [ajustes, setAjustes] = useState<Ajustes>(() => ({ ...AJUSTES_PADRAO, ...ler('ajustes', {}) }))
   const [preparo, setPreparo] = useState<Preparo>(() => ({ ...PREPARO_PADRAO, ...ler('preparo', {}) }))
   const [partida, setPartida] = useState<Partida | null>(() => ler('partida-v2', null))
+  /** Só existe uma partida por vez: começar uma encerra a outra. */
+  const [bomba, setBomba] = useState<PartidaBomba | null>(() => ler('bomba-v1', null))
   const [turma, setTurma] = useState<MeuTema[]>(() => ler('turma', []))
   const [editando, setEditando] = useState('')
   const [antesDaTurma, setAntesDaTurma] = useState<NomeTela>('inicio')
@@ -39,10 +43,11 @@ export function App() {
   useEffect(() => guardar('preparo', preparo), [preparo])
   useEffect(() => guardar('turma', turma), [turma])
   useEffect(() => guardar('partida-v2', partida), [partida])
+  useEffect(() => guardar('bomba-v1', bomba), [bomba])
 
   useEffect(() => {
     if (tela !== 'inicio' && !history.state?.jogo) history.pushState({ jogo: 1 }, '')
-    if (tela !== 'rodada') void sairDoPalco()
+    if (tela !== 'rodada' && tela !== 'bomba') void sairDoPalco()
     window.scrollTo(0, 0)
     const voltou = () => {
       const destino = tela === 'jogadores' ? antesDosJogadores : tela === 'regras' ? antesDoModo : tela === 'turma' ? antesDaTurma : VOLTAR[tela]
@@ -58,9 +63,10 @@ export function App() {
     if (ajustes.controle === 'inclinar') void pedirPermissao().then(setSensorLiberado)
   }
 
+  const cartas = bomba ?? partida
   const baralho = useMemo(
-    () => (partida ? montarBaralho([...TEMAS, ...(partida.temasDaTurma ?? [])].filter((t) => partida.temas.includes(t.id)), partida.dificuldades) : []),
-    [partida?.temas, partida?.dificuldades, partida?.temasDaTurma], // eslint-disable-line
+    () => (cartas ? montarBaralho([...TEMAS, ...(cartas.temasDaTurma ?? [])].filter((t) => cartas.temas.includes(t.id)), cartas.dificuldades) : []),
+    [cartas?.temas, cartas?.dificuldades, cartas?.temasDaTurma], // eslint-disable-line
   )
   const novaPalavra = useCallback(() => {
     const s = sortear(baralho, ler<Usadas>('usadas', {}))
@@ -73,18 +79,33 @@ export function App() {
     setTela('resultado')
   }, [])
 
+  const explodiu = useCallback((pendente: Explosao) => {
+    setBomba((b) => b && { ...b, pendente })
+    setTela('bombaExplodiu')
+  }, [])
+
   const duracaoDo = (modo?: Modo) => (modo === 'caos' ? ajustes.duracaoCaos : ajustes.duracao)
   const comecarPartida = () => {
-    setPartida({
-      modo: preparo.modo, semRegras: preparo.semRegras, tipo: preparo.tipo,
+    const base = {
+      tipo: preparo.tipo,
       participantes: nomear(preparo.tipo === 'individual' ? preparo.individual : preparo.equipes, preparo.tipo),
-      temas: preparo.temas, temasDaTurma: turma.filter((t) => preparo.temas.includes(t.id)).map(comoTema), dificuldades: preparo.dificuldades, rodadas: preparo.rodadas, duracao: duracaoDo(preparo.modo),
+      temas: preparo.temas, temasDaTurma: turma.filter((t) => preparo.temas.includes(t.id)).map(comoTema), dificuldades: preparo.dificuldades,
+    }
+    if (preparo.modo === 'bomba') {
+      setPartida(null)
+      setBomba(novaBomba({ ...base, vidas: preparo.vidas }))
+      return setTela('bombaVez')
+    }
+    setBomba(null)
+    setPartida({
+      ...base, modo: preparo.modo, semRegras: preparo.semRegras, rodadas: preparo.rodadas, duracao: duracaoDo(preparo.modo),
       vez: 0, placar: {}, pendente: null, historico: [],
     })
     setTela('vez')
   }
 
-  const emAndamento = partida !== null && !acabou(partida)
+  const emAndamento = bomba && !acabouBomba(bomba) ? `Bomba, começa com ${nomeDe(bomba, bomba.portador)}`
+    : partida && !acabou(partida) ? `${partida.modo === 'caos' ? 'Caos' : 'Clássico'}, vez de ${daVez(partida).nome}` : null
 
   /** Primeira vez de todas: mostra o tutorial antes. */
   const seguir = (destino: NomeTela) => { depoisDoTutorial.current = destino; setTela(viuTutorial ? destino : 'tutorial') }
@@ -113,6 +134,19 @@ export function App() {
     case 'temas':
       return <Temas turma={turma} aoTurma={abrirTurma} preparo={preparo} aoMudar={setPreparo} aoVoltar={() => setTela('jogadores')} aoSeguir={comecarPartida} />
   }
+  if (bomba) {
+    switch (tela) {
+      case 'bombaVez':
+        return <BombaVez partida={bomba} aoVoltar={() => setTela('inicio')} aoComecar={() => { void entrarNoPalco(); setTela('bomba') }} />
+      case 'bomba':
+        return <BombaRodada partida={bomba} inclinar={ajustes.controle === 'inclinar' && sensorLiberado} negado={ajustes.controle === 'inclinar' && !sensorLiberado} novaPalavra={novaPalavra} aoExplodir={explodiu} aoSair={() => setTela('bombaVez')} />
+      case 'bombaExplodiu':
+        if (!bomba.pendente) break
+        return <BombaExplodiu partida={bomba} aoConfirmar={(quem) => { const b = confirmarExplosao(bomba, quem); setBomba(b); setTela(acabouBomba(b) ? 'bombaFim' : 'bombaVez') }} />
+      case 'bombaFim':
+        return <BombaFim partida={bomba} aoInicio={() => setTela('inicio')} aoRevanche={() => { setBomba(novaBomba(bomba)); setTela('bombaVez') }} />
+    }
+  }
   if (partida) {
     switch (tela) {
       case 'vez':
@@ -127,9 +161,9 @@ export function App() {
   }
   return (
     <Inicio
-      emAndamento={emAndamento ? `${partida.modo === 'caos' ? 'Caos' : 'Clássico'}, vez de ${daVez(partida).nome}` : null}
+      emAndamento={emAndamento}
       aoModo={(modo) => { liberarSensor(); setPelaTurma(false); escolherModo(modo) }}
-      aoContinuar={() => { liberarSensor(); setTela(partida?.pendente ? 'resultado' : 'vez') }}
+      aoContinuar={() => { liberarSensor(); setTela(bomba ? (bomba.pendente ? 'bombaExplodiu' : 'bombaVez') : partida?.pendente ? 'resultado' : 'vez') }}
       aoTutorial={() => { depoisDoTutorial.current = 'inicio'; setTela('tutorial') }}
       aoTurma={abrirTurma}
       aoAjustes={() => setTela('ajustes')}
