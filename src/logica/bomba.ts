@@ -1,10 +1,10 @@
 import type { Dificuldade, Tema } from '../dados/temas'
 import type { Participante, Partida } from './partida'
 
-/** O tempo é secreto: entre 30 e 75 segundos. */
-export const PAVIO_MIN = 30_000
-export const PAVIO_MAX = 75_000
-/** Quem recebe a bomba no finalzinho ganha este respiro, uma vez por bomba. */
+/** O tempo é secreto: entre 20 e 60 segundos com palavra na tela. A troca de mão não conta. */
+export const PAVIO_MIN = 20_000
+export const PAVIO_MAX = 60_000
+/** Toda pessoa que recebe a bomba tem pelo menos este tempo. */
 export const RESPIRO = 5_000
 export const VIDAS = [1, 2, 3, 5]
 

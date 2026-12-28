@@ -214,9 +214,9 @@ describe('Minha Turma', () => {
 describe('Bomba', () => {
   const nova = (vidas = 2) => novaBomba({ tipo: 'individual', participantes: ['a', 'b', 'c'].map((id) => ({ id, nome: id })), temas: ['animais'], dificuldades: ['facil'], vidas })
   const explode = (b: ReturnType<typeof nova>, quem: string, acertos = {}) => confirmarExplosao({ ...b, pendente: { quem, palavra: 'X', acertos } }, quem)
-  it('tempo sempre entre 30 e 75 segundos', () => {
-    expect(sortearPavio(() => 0)).toBe(30000)
-    expect(sortearPavio(() => 1)).toBe(75000)
+  it('tempo sempre entre 20 e 60 segundos', () => {
+    expect(sortearPavio(() => 0)).toBe(20000)
+    expect(sortearPavio(() => 1)).toBe(60000)
   })
   it('o tique acelera até o fim', () => {
     expect(intervaloTique(60, 60)).toBe(1000)

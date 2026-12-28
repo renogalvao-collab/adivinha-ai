@@ -10,8 +10,8 @@ import { Palco } from '../componentes/Palco'
 import { TextoGigante } from '../componentes/TextoGigante'
 
 type Fase = 'posicionar' | 'contagem' | 'passar' | 'colocar' | 'carta' | 'pausa' | 'explodiu'
-/** Fases em que o pavio queima. */
-const QUEIMANDO: Fase[] = ['passar', 'colocar', 'carta']
+/** Bomba acesa. O tempo só corre em 'carta'; na troca de mão ele para. */
+const ACESA: Fase[] = ['passar', 'colocar', 'carta']
 const ESPERA_SENSOR = 1500
 const NA_TESTA = 700
 /** Tempo para levar o celular à testa antes de a palavra poder aparecer. */
@@ -37,7 +37,7 @@ export function BombaRodada({ partida, inclinar, negado, novaPalavra, aoExplodir
   const [tique, setTique] = useState(0)
   const [lado, setLado] = useState<1 | -1>(1)
 
-  const v = useRef({ fase, desde: 0, quem: partida.portador, palavra: '', aviso: null as Movimento | null, acertos: {} as Record<string, number>, total: 0, restante: 0, ateTique: 0, respirou: false })
+  const v = useRef({ fase, desde: 0, quem: partida.portador, palavra: '', aviso: null as Movimento | null, acertos: {} as Record<string, number>, total: 0, restante: 0, ateTique: 0 })
   const detector = useRef(new DetectorInclinacao())
   const calibragem = useRef<number[]>([])
 
@@ -76,7 +76,7 @@ export function BombaRodada({ partida, inclinar, negado, novaPalavra, aoExplodir
   const pausar = useCallback(() => {
     const f = v.current.fase
     if (f === 'contagem') mudarFase('posicionar')
-    else if (QUEIMANDO.includes(f) && !v.current.aviso) mudarFase('pausa')
+    else if (ACESA.includes(f) && !v.current.aviso) mudarFase('pausa')
   }, [mudarFase])
 
   useEffect(() => manterLigada(), [])
@@ -132,22 +132,23 @@ export function BombaRodada({ partida, inclinar, negado, novaPalavra, aoExplodir
   }, [fase, numero, abrirCarta])
 
   // O pavio
-  const queimando = QUEIMANDO.includes(fase)
+  const acesa = ACESA.includes(fase)
   useEffect(() => {
-    if (!queimando) return
+    if (!acesa) return
     let antes = performance.now()
     const t = setInterval(() => {
       const e = v.current
       const agora = performance.now()
-      e.restante -= agora - antes
-      e.ateTique -= agora - antes
+      const correu = e.fase === 'carta' && e.aviso !== 'acerto' ? agora - antes : 0
       antes = agora
+      e.restante -= correu
+      e.ateTique -= correu
       if (e.aviso) {
         // Nunca explode durante o "Acertou!".
         if (agora - e.desde <= AVISO) return
         if (e.aviso === 'acerto') {
           e.quem = proximo(partida, e.quem)
-          if (e.restante < RESPIRO && !e.respirou) { e.restante = RESPIRO; e.respirou = true }
+          e.restante = Math.max(e.restante, RESPIRO)
           e.aviso = null
           setQuem(e.quem)
           setAviso(null)
@@ -174,7 +175,7 @@ export function BombaRodada({ partida, inclinar, negado, novaPalavra, aoExplodir
       if (porToque && e.fase === 'colocar' && agora - e.desde > LEVAR_A_TESTA) abrirCarta()
     }, 40)
     return () => clearInterval(t)
-  }, [queimando, porToque, partida, mudarFase, abrirCarta])
+  }, [acesa, porToque, partida, mudarFase, abrirCarta])
 
   const fim = useRef(aoExplodir)
   fim.current = aoExplodir
@@ -228,7 +229,7 @@ export function BombaRodada({ partida, inclinar, negado, novaPalavra, aoExplodir
     case 'passar':
       return (
         <Palco lado={lado} classe="palco-passar">
-          <p className="vez-de">Passe a bomba para {bomba}</p>
+          <p className="vez-de">{bomba} Bomba pausada. Passe para</p>
           <div className="posicionar"><TextoGigante>{nome}</TextoGigante></div>
           <button type="button" className="peguei" onPointerDown={() => mudarFase('colocar')}>Peguei!</button>
         </Palco>
@@ -236,7 +237,7 @@ export function BombaRodada({ partida, inclinar, negado, novaPalavra, aoExplodir
     case 'colocar':
       return (
         <Palco lado={lado} classe="palco-passar">
-          <p className="vez-de">{nome} {bomba}</p>
+          <p className="vez-de">{bomba} {nome}, o tempo volta com a palavra</p>
           <div className="posicionar"><TextoGigante>{porToque ? 'Vire para a turma!' : 'Na testa!'}</TextoGigante></div>
         </Palco>
       )
@@ -285,8 +286,8 @@ export function BombaVez({ partida, aoVoltar, aoComecar }: { partida: PartidaBom
       {partida.explosoes === 0 ? (
         <ol className="passos">
           <li><b>1</b><span><strong>Acerte a palavra</strong>{equipes ? 'A sua equipe dá as dicas.' : 'Todo mundo dá as dicas. Enrolar de propósito não vale!'}</span></li>
-          <li><b>2</b><span><strong>Passe a bomba</strong>Quem recebe toca em "Peguei!" e põe o celular na testa.</span></li>
-          <li><b>3</b><span><strong>Fuja da explosão</strong>O tempo é secreto. Explodiu com o seu nome na tela? Perde uma vida.</span></li>
+          <li><b>2</b><span><strong>Passe a bomba</strong>O tempo para na troca. Quem recebe toca em "Peguei!" e põe o celular na testa.</span></li>
+          <li><b>3</b><span><strong>Fuja da explosão</strong>O tempo é secreto e volta a correr com a palavra. Explodiu com você? Perde uma vida.</span></li>
         </ol>
       ) : (
         <ul className="lista-vidas">
