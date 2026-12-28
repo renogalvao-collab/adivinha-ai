@@ -12,7 +12,7 @@ import { Botao, Escolha, Icone, Tela } from '../componentes/basicos'
 
 const GIROS = [-7, 5, -3, 8, -5, 4]
 
-export function Inicio({ temPartida, aoJogar, aoContinuar, aoTutorial, aoTurma, aoAjustes }: { aoTurma: () => void; temPartida: boolean; aoJogar: () => void; aoContinuar: () => void; aoTutorial: () => void; aoAjustes: () => void }) {
+export function Inicio({ emAndamento, aoModo, aoContinuar, aoTurma, aoTutorial, aoAjustes }: { emAndamento: string | null; aoModo: (m: Modo) => void; aoContinuar: () => void; aoTurma: () => void; aoTutorial: () => void; aoAjustes: () => void }) {
   const nome = NOME_JOGO.split(' ')
   return (
     <main className="inicio">
@@ -26,9 +26,15 @@ export function Inicio({ temPartida, aoJogar, aoContinuar, aoTutorial, aoTurma, 
         </h1>
       </div>
       <nav>
-        {temPartida && <Botao onClick={aoContinuar}>Continuar partida</Botao>}
-        <Botao tipo={temPartida ? 'leve' : 'principal'} onClick={aoJogar}>{temPartida ? 'Nova partida' : 'Jogar'}</Botao>
-        <Botao tipo="leve" onClick={aoTurma}>Minha Turma</Botao>
+        {emAndamento && <button type="button" className="continuar" onClick={aoContinuar}><strong>Continuar partida</strong><span>{emAndamento}</span></button>}
+        <h2>Escolha o modo</h2>
+        <div className="modos">
+          <button type="button" className="m-classico" onClick={() => aoModo('classico')}><IconeRegra nome="celular" /><strong>Clássico</strong><span>Dicas livres, contra o relógio</span></button>
+          <button type="button" className="m-caos" onClick={() => aoModo('caos')}><IconeRegra nome="caos" /><strong>Caos</strong><span>Dicas com regra maluca</span></button>
+          <button type="button" className="m-turma" onClick={aoTurma}><IconeRegra nome="turma" /><strong>Minha Turma</strong><span>Jogue com palavras criadas por vocês</span></button>
+          <div className="m-breve"><IconeRegra nome="bomba" /><strong>Bomba</strong><span>Em breve</span></div>
+          <div className="m-breve"><IconeRegra nome="mascara" /><strong>Impostor</strong><span>Em breve</span></div>
+        </div>
         <div className="linha-botoes">
           <Botao tipo="leve" onClick={aoTutorial}>Como joga</Botao>
           <Botao tipo="leve" onClick={aoAjustes}>Ajustes</Botao>
@@ -96,7 +102,8 @@ export const nomear = (ps: Participante[], tipo: Partida['tipo']) =>
 
 export function Modos({ ajustes, aoVoltar, aoEscolher }: { ajustes: Ajustes; aoVoltar: () => void; aoEscolher: (m: Modo) => void }) {
   return (
-    <Tela titulo="Qual modo?" aoVoltar={aoVoltar}>
+    <Tela titulo="Como vão jogar?" aoVoltar={aoVoltar}>
+      <p className="nota">As palavras serão as do seu tema. Escolha como a turma dá as dicas.</p>
       <button type="button" className="modo modo-caos" onClick={() => aoEscolher('caos')}>
         <strong>Caos</strong>
         <span>Cada palavra vem com uma regra maluca para quem dá as dicas. Rodada de {ajustes.duracaoCaos / 60} minutos.</span>

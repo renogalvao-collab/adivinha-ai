@@ -6,7 +6,7 @@ import { Botao, Icone, Tela } from '../componentes/basicos'
 
 const novoId = () => `turma-${Date.now().toString(36)}`
 
-export function Turma({ temas, aoMudar, aoAbrir, aoVoltar }: { temas: MeuTema[]; aoMudar: (t: MeuTema[]) => void; aoAbrir: (id: string) => void; aoVoltar: () => void }) {
+export function Turma({ temas, aoMudar, aoAbrir, aoJogar, aoVoltar }: { aoJogar: (id: string) => void; temas: MeuTema[]; aoMudar: (t: MeuTema[]) => void; aoAbrir: (id: string) => void; aoVoltar: () => void }) {
   const [colando, setColando] = useState(false)
   const [texto, setTexto] = useState('')
   const recebido = deTexto(texto)
@@ -16,13 +16,28 @@ export function Turma({ temas, aoMudar, aoAbrir, aoVoltar }: { temas: MeuTema[];
     aoAbrir(id)
   }
   return (
-    <Tela titulo="Minha Turma" aoVoltar={aoVoltar} rodape={<Botao onClick={() => criar({ nome: '', palavras: [] })}>Criar tema</Botao>}>
-      <p className="texto-grande">Crie temas com nomes de amigos, bordões e piadas internas.</p>
+    <Tela titulo="Minha Turma" aoVoltar={aoVoltar} rodape={<Botao onClick={() => criar({ nome: '', palavras: [] })}>{temas.length ? 'Criar outro tema' : 'Criar tema'}</Botao>}>
+      {temas.length === 0 && (
+        <>
+          <p className="texto-grande">Joguem com as palavras de vocês: amigos, bordões e piadas internas.</p>
+          <div className="exemplo"><span>Na tela aparece</span><b>Tio Zé</b><span>A turma dá a dica: "Ele sempre queima o churrasco!" E você adivinha.</span></div>
+          <ol className="passos">
+            <li><b>1</b><span><strong>Crie um tema</strong>Dê um nome e escreva as palavras.</span></li>
+            <li><b>2</b><span><strong>Toque em Jogar</strong>O botão fica ao lado do tema.</span></li>
+            <li><b>3</b><span><strong>Celular na testa</strong>É igual aos outros modos, só que com as palavras de vocês.</span></li>
+          </ol>
+        </>
+      )}
+      {temas.length > 0 && <p className="texto-grande">Toque em Jogar para usar as palavras do tema.</p>}
       <div className="temas">
         {temas.map((t) => (
-          <button type="button" key={t.id} className="tema-meu" onClick={() => aoAbrir(t.id)}>
-            <span>{t.nome.trim() || 'Sem nome'}<small>{t.palavras.length} {plural(t.palavras.length)}</small></span><b>Editar</b>
-          </button>
+          <article key={t.id} className="tema-meu">
+            <h2>{t.nome.trim() || 'Sem nome'}<small>{t.palavras.length} {plural(t.palavras.length)}</small></h2>
+            <div className="linha-botoes">
+              <button type="button" aria-label={`Editar ${t.nome}`} onClick={() => aoAbrir(t.id)}>Editar</button>
+              <button type="button" className="jogar" aria-label={`Jogar com ${t.nome}`} disabled={!t.palavras.length} onClick={() => aoJogar(t.id)}>Jogar</button>
+            </div>
+          </article>
         ))}
       </div>
       {colando ? (
