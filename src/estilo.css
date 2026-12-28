@@ -141,18 +141,19 @@ ul, ol { list-style: none; }
 .nota { font-size: 1.2rem; color: #54467a; }
 .texto-grande { font-size: 1.7rem; line-height: 1.2; text-wrap: balance; }
 
-.opcoes { display: flex; gap: 8px; }
+.opcoes { display: flex; flex-wrap: wrap; gap: 8px; }
 .opcoes button { flex: 1; min-height: 54px; padding: 6px 8px; border-radius: 12px; background: #f1dfae; font-weight: 900; font-size: 1.25rem; line-height: 1.05; }
+@media (max-width: 350px) { .opcoes { gap: 6px; } .opcoes button { font-size: 1.08rem; padding: 6px 5px; } }
 .opcoes [aria-checked='true'], .opcoes [aria-pressed='true'] { background: var(--anil); color: #fff; }
 
-.nomes { display: grid; gap: 10px; }
+.nomes { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
 .nomes li { display: flex; gap: 6px; }
 .nomes input {
   flex: 1; min-width: 0; height: 58px; padding: 0 16px; border: 0; border-radius: 12px;
   background: #fff; color: var(--noite); font: 900 1.5rem var(--texto); user-select: text; -webkit-user-select: text;
 }
 .nomes input::placeholder { color: #75698f; font-weight: 600; }
-.nomes button { width: 52px; font-size: 22px; display: grid; place-items: center; }
+.nomes button { flex: none; width: 52px; font-size: 22px; display: grid; place-items: center; }
 
 .temas { display: grid; gap: 12px; }
 .temas button {
@@ -188,6 +189,8 @@ ul, ol { list-style: none; }
 .premios strong { font-size: 1.6rem; font-weight: 900; overflow-wrap: anywhere; }
 
 /* Bomba */
+.previsao { padding: 14px 16px; border-radius: 14px; background: var(--noite); color: #fff; line-height: 1.25; }
+.previsao strong { display: block; color: var(--canario); font-weight: 900; }
 .modo-bomba { background: #ff8a1f; color: var(--noite); }
 .pavio { display: inline-block; font-size: 46px; line-height: 0; vertical-align: middle; animation: tique 160ms ease-out; }
 @keyframes tique { from { transform: scale(1.45) rotate(-14deg); } }

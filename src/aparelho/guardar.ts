@@ -1,3 +1,4 @@
+import type { Pavio } from '../logica/bomba'
 import { DURACOES, DURACOES_CAOS } from '../config'
 
 const PREFIXO = 'adivinha-ai:'
@@ -25,5 +26,8 @@ export interface Ajustes {
   /** Segundos de cada rodada no Clássico e no Caos. */
   duracao: number
   duracaoCaos: number
+  /** Modo Bomba. 0 e 'auto' = o jogo escolhe pelo número de participantes. */
+  vidas: number
+  pavio: Pavio | 'auto'
 }
-export const AJUSTES_PADRAO: Ajustes = { som: true, vibracao: true, controle: 'inclinar', duracao: DURACOES[0], duracaoCaos: DURACOES_CAOS[0] }
+export const AJUSTES_PADRAO: Ajustes = { som: true, vibracao: true, controle: 'inclinar', duracao: DURACOES[0], duracaoCaos: DURACOES_CAOS[0], vidas: 0, pavio: 'auto' }

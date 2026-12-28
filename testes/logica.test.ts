@@ -1,4 +1,4 @@
-import { acabouBomba, confirmarExplosao, intervaloTique, novaBomba, ordemFinal, proximo, sortearPavio } from '../src/logica/bomba'
+import { acabouBomba, confirmarExplosao, intervaloTique, minutosPrevistos, pavioPara, vidasPara, novaBomba, ordemFinal, proximo, sortearPavio } from '../src/logica/bomba'
 import { describe, expect, it } from 'vitest'
 import { TEMAS, DIFICULDADES, type Tema } from '../src/dados/temas'
 import { contar, corrigir, type Registro, type Resultado } from '../src/logica/contagem'
@@ -214,9 +214,22 @@ describe('Minha Turma', () => {
 describe('Bomba', () => {
   const nova = (vidas = 2) => novaBomba({ tipo: 'individual', participantes: ['a', 'b', 'c'].map((id) => ({ id, nome: id })), temas: ['animais'], dificuldades: ['facil'], vidas })
   const explode = (b: ReturnType<typeof nova>, quem: string, acertos = {}) => confirmarExplosao({ ...b, pendente: { quem, palavra: 'X', acertos } }, quem)
-  it('tempo sempre entre 20 e 60 segundos', () => {
-    expect(sortearPavio(() => 0)).toBe(20000)
-    expect(sortearPavio(() => 1)).toBe(60000)
+  it('tempo segue o ajuste e, no automático, o número de pessoas no jogo', () => {
+    const faixa = (b: ReturnType<typeof nova>) => [sortearPavio(b, () => 0), sortearPavio(b, () => 1)]
+    const com = (n: number) => novaBomba({ ...nova(), participantes: Array.from({ length: n }, (_, i) => ({ id: `p${i}`, nome: 'x' })), pavio: 'auto' })
+    expect(faixa(nova())).toEqual([20000, 60000])
+    expect(faixa({ ...nova(), pavio: 'longo' })).toEqual([30000, 90000])
+    expect([3, 6, 10].map((n) => faixa(com(n))[1])).toEqual([40000, 60000, 90000])
+    const dez = com(10)
+    for (let i = 0; i < 7; i++) dez.restam[`p${i}`] = 0
+    expect(faixa(dez)[1]).toBe(40000)
+  })
+  it('no automático a partida fica entre 3 e 25 minutos com 2 a 12 pessoas', () => {
+    for (let n = 2; n <= 12; n++) {
+      const m = minutosPrevistos(n, vidasPara(n), pavioPara(n))
+      expect(m).toBeGreaterThanOrEqual(3)
+      expect(m).toBeLessThanOrEqual(25)
+    }
   })
   it('o tique acelera até o fim', () => {
     expect(intervaloTique(60, 60)).toBe(1000)

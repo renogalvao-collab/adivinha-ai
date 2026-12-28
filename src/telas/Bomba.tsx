@@ -125,11 +125,11 @@ export function BombaRodada({ partida, inclinar, negado, novaPalavra, aoExplodir
       return () => clearTimeout(t)
     }
     const e = v.current
-    if (!e.total) e.total = e.restante = sortearPavio()
+    if (!e.total) e.total = e.restante = sortearPavio(partida)
     efeito('ja')
     detector.current.calibrar(calibragem.current)
     abrirCarta()
-  }, [fase, numero, abrirCarta])
+  }, [fase, numero, partida, abrirCarta])
 
   // O pavio
   const acesa = ACESA.includes(fase)

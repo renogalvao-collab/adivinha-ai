@@ -10,7 +10,7 @@ import { acabou, confirmarRodada, daVez, type Modo, type Partida } from './logic
 import type { Registro } from './logica/contagem'
 import { comoTema, type MeuTema } from './logica/turma'
 import { EditarTema, Turma } from './telas/Turma'
-import { confirmarExplosao, acabouBomba, novaBomba, nomeDe, type Explosao, type PartidaBomba } from './logica/bomba'
+import { confirmarExplosao, acabouBomba, novaBomba, nomeDe, vidasPara, type Explosao, type PartidaBomba } from './logica/bomba'
 import { BombaExplodiu, BombaFim, BombaRodada, BombaVez } from './telas/Bomba'
 import { Rodada } from './telas/Rodada'
 import { AjustesTela, Inicio, Jogadores, Modos, Regras, nomear, Placar, PREPARO_PADRAO, ResultadoTela, Temas, Tutorial, Vez, type Preparo } from './telas/Menus'
@@ -85,6 +85,7 @@ export function App() {
   }, [])
 
   const duracaoDo = (modo?: Modo) => (modo === 'caos' ? ajustes.duracaoCaos : ajustes.duracao)
+  const regrasDaBomba = (pessoas: number) => ({ vidas: ajustes.vidas || vidasPara(pessoas), pavio: ajustes.pavio })
   const comecarPartida = () => {
     const base = {
       tipo: preparo.tipo,
@@ -93,7 +94,7 @@ export function App() {
     }
     if (preparo.modo === 'bomba') {
       setPartida(null)
-      setBomba(novaBomba({ ...base, vidas: preparo.vidas }))
+      setBomba(novaBomba({ ...base, ...regrasDaBomba(base.participantes.length) }))
       return setTela('bombaVez')
     }
     setBomba(null)
@@ -126,7 +127,7 @@ export function App() {
     case 'ajustes':
       return <AjustesTela ajustes={ajustes} aoMudar={setAjustes} aoVoltar={() => setTela('inicio')} />
     case 'jogadores':
-      return <Jogadores preparo={preparo} aoMudar={setPreparo} aoVoltar={() => setTela(antesDosJogadores)} aoSeguir={() => setTela('temas')} />
+      return <Jogadores ajustes={ajustes} aoAjustar={setAjustes} preparo={preparo} aoMudar={setPreparo} aoVoltar={() => setTela(antesDosJogadores)} aoSeguir={() => setTela('temas')} />
     case 'modos':
       return <Modos ajustes={ajustes} aoVoltar={() => setTela('turma')} aoEscolher={escolherModo} />
     case 'regras':
@@ -144,7 +145,7 @@ export function App() {
         if (!bomba.pendente) break
         return <BombaExplodiu partida={bomba} aoConfirmar={(quem) => { const b = confirmarExplosao(bomba, quem); setBomba(b); setTela(acabouBomba(b) ? 'bombaFim' : 'bombaVez') }} />
       case 'bombaFim':
-        return <BombaFim partida={bomba} aoInicio={() => setTela('inicio')} aoRevanche={() => { setBomba(novaBomba(bomba)); setTela('bombaVez') }} />
+        return <BombaFim partida={bomba} aoInicio={() => setTela('inicio')} aoRevanche={() => { setBomba(novaBomba({ ...bomba, ...regrasDaBomba(bomba.participantes.length) })); setTela('bombaVez') }} />
     }
   }
   if (partida) {

@@ -5,7 +5,7 @@ import { comoTema, type MeuTema } from '../logica/turma'
 import type { Ajustes } from '../aparelho/guardar'
 import { contar, corrigir, palavras, type Registro } from '../logica/contagem'
 import { acabou, classificacao, daVez, rodadaAtual, type Modo, type Participante, type Partida } from '../logica/partida'
-import { VIDAS } from '../logica/bomba'
+import { minutosPrevistos, PAVIOS, pavioPara, VIDAS, vidasPara, type Pavio } from '../logica/bomba'
 import { premiar } from '../logica/premios'
 import { REGRAS, regraPorId } from '../dados/regras'
 import { IconeRegra } from '../componentes/IconeRegra'
@@ -63,12 +63,31 @@ export function Tutorial({ ajustes, aoFim }: { ajustes: Ajustes; aoFim: () => vo
   )
 }
 
+const NOMES_PAVIO: Record<Pavio, string> = { curto: 'Curto', medio: 'Médio', longo: 'Longo' }
+const faixa = (p: Pavio) => `entre ${PAVIOS[p][0]} e ${PAVIOS[p][1]} segundos`
+
+/** Os mesmos controles nos Ajustes e na tela dos jogadores, onde já se sabe quantos vão jogar. */
+function AjusteBomba({ ajustes, aoMudar, pessoas }: { ajustes: Ajustes; aoMudar: (a: Ajustes) => void; pessoas?: number }) {
+  const pavio = ajustes.pavio === 'auto' ? pessoas && pavioPara(pessoas) : ajustes.pavio
+  const vidas = ajustes.vidas || (pessoas && vidasPara(pessoas))
+  return (
+    <>
+      <Escolha rotulo="Vidas na Bomba" opcoes={[{ id: 0, nome: 'Automático' }, ...VIDAS.map((n) => ({ id: n, nome: String(n) }))]} valor={ajustes.vidas} aoMudar={(v) => aoMudar({ ...ajustes, vidas: v })} />
+      <Escolha rotulo="Tempo da Bomba" opcoes={[{ id: 'auto' as Ajustes['pavio'], nome: 'Automático' }, ...(Object.keys(PAVIOS) as Pavio[]).map((id) => ({ id, nome: NOMES_PAVIO[id] }))]} valor={ajustes.pavio} aoMudar={(p) => aoMudar({ ...ajustes, pavio: p })} />
+      {pessoas && vidas && pavio
+        ? <p className="previsao"><strong>Com {pessoas} participantes</strong>{vidas} {vidas === 1 ? 'vida' : 'vidas'} para cada, explode {faixa(pavio)}. Partida de uns {minutosPrevistos(pessoas, vidas, pavio)} minutos.</p>
+        : <p className="nota">{pavio ? `Explode ${faixa(pavio)}.` : 'No automático, o jogo equilibra pelo número de participantes.'}</p>}
+    </>
+  )
+}
+
 export function AjustesTela({ ajustes, aoMudar, aoVoltar }: { ajustes: Ajustes; aoMudar: (a: Ajustes) => void; aoVoltar: () => void }) {
   const simNao = [{ id: 'sim', nome: 'Ligado' }, { id: 'nao', nome: 'Desligado' }]
   return (
     <Tela titulo="Ajustes" aoVoltar={aoVoltar}>
       <Escolha rotulo="Tempo no Clássico" opcoes={DURACOES.map((d) => ({ id: d, nome: `${d} segundos` }))} valor={ajustes.duracao} aoMudar={(duracao) => aoMudar({ ...ajustes, duracao })} />
       <Escolha rotulo="Tempo no Caos" opcoes={DURACOES_CAOS.map((d) => ({ id: d, nome: `${d / 60} minutos` }))} valor={ajustes.duracaoCaos} aoMudar={(duracaoCaos) => aoMudar({ ...ajustes, duracaoCaos })} />
+      <AjusteBomba ajustes={ajustes} aoMudar={aoMudar} />
       <p className="nota">Vale para a próxima partida. Uma partida já começada mantém o tempo dela.</p>
       <Escolha rotulo="Sons" opcoes={simNao} valor={ajustes.som ? 'sim' : 'nao'} aoMudar={(v) => aoMudar({ ...ajustes, som: v === 'sim' })} />
       <Escolha rotulo="Vibração" opcoes={simNao} valor={ajustes.vibracao ? 'sim' : 'nao'} aoMudar={(v) => aoMudar({ ...ajustes, vibracao: v === 'sim' })} />
@@ -87,8 +106,6 @@ export interface Preparo {
   temas: string[]
   dificuldades: Dificuldade[]
   rodadas: number
-  /** Vidas no modo Bomba. */
-  vidas: number
 }
 export const PREPARO_PADRAO: Preparo = {
   modo: 'caos',
@@ -99,7 +116,6 @@ export const PREPARO_PADRAO: Preparo = {
   temas: ['animais'],
   dificuldades: ['facil', 'media'],
   rodadas: 2,
-  vidas: 3,
 }
 export const nomear = (ps: Participante[], tipo: Partida['tipo']) =>
   ps.map((p, i) => ({ ...p, nome: p.nome.trim() || `${tipo === 'individual' ? 'Jogador' : 'Equipe'} ${i + 1}` }))
@@ -149,7 +165,7 @@ export function Regras({ preparo, aoMudar, aoVoltar, aoSeguir }: { preparo: Prep
   )
 }
 
-export function Jogadores({ preparo, aoMudar, aoVoltar, aoSeguir }: { preparo: Preparo; aoMudar: (p: Preparo) => void; aoVoltar: () => void; aoSeguir: () => void }) {
+export function Jogadores({ ajustes, aoAjustar, preparo, aoMudar, aoVoltar, aoSeguir }: { ajustes: Ajustes; aoAjustar: (a: Ajustes) => void; preparo: Preparo; aoMudar: (p: Preparo) => void; aoVoltar: () => void; aoSeguir: () => void }) {
   const campo = preparo.tipo === 'individual' ? 'individual' : 'equipes'
   const lista = preparo[campo]
   const limite = campo === 'individual' ? 12 : 6
@@ -172,7 +188,7 @@ export function Jogadores({ preparo, aoMudar, aoVoltar, aoSeguir }: { preparo: P
         <Botao tipo="leve" onClick={() => mudar([...lista, { id: `${campo[0]}${Date.now()}`, nome: '' }])}>{campo === 'individual' ? 'Mais um jogador' : 'Mais uma equipe'}</Botao>
       )}
       {preparo.modo === 'bomba'
-        ? <><p className="nota">Coloque os nomes na ordem da roda: a bomba passa de um para o outro nessa ordem.</p><Escolha rotulo="Vidas para cada um" opcoes={VIDAS.map((n) => ({ id: n, nome: String(n) }))} valor={preparo.vidas} aoMudar={(vidas) => aoMudar({ ...preparo, vidas })} /></>
+        ? <><p className="nota">Coloque os nomes na ordem da roda: a bomba passa de um para o outro nessa ordem.</p><AjusteBomba ajustes={ajustes} aoMudar={aoAjustar} pessoas={lista.length} /></>
         : <Escolha rotulo="Rodadas para cada um" opcoes={[1, 2, 3, 5].map((n) => ({ id: n, nome: String(n) }))} valor={preparo.rodadas} aoMudar={(rodadas) => aoMudar({ ...preparo, rodadas })} />}
     </Tela>
   )
