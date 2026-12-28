@@ -208,6 +208,7 @@ ul, ol { list-style: none; }
 
 /* Impostor */
 .miolo, .rodape { overflow-wrap: anywhere; }
+.opcoes button { overflow-wrap: normal; }
 .papel, .ganhos { grid-template-columns: minmax(0, 1fr); }
 .ganhos span { min-width: 0; }
 @media (max-width: 350px) { .modos > * { padding-left: 12px; padding-right: 8px; } .modos strong { font-size: 1.2rem; } }

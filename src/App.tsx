@@ -86,7 +86,7 @@ export function App() {
     setTela('bombaExplodiu')
   }, [])
 
-  const duracaoDo = (modo?: Modo) => (modo === 'caos' ? ajustes.duracaoCaos : modo === 'impostor' ? ajustes.duracaoImpostor : ajustes.duracao)
+  const duracaoDo = (modo?: Modo) => (modo === 'caos' ? ajustes.duracaoCaos : modo === 'impostor' ? ajustes.tempoImpostor : ajustes.duracao)
   const regrasDaBomba = (pessoas: number) => ({ vidas: ajustes.vidas || vidasPara(pessoas), pavio: ajustes.pavio })
   const comecarPartida = () => {
     const tipo = preparo.modo === 'impostor' ? 'individual' : preparo.tipo
@@ -95,6 +95,7 @@ export function App() {
       participantes: nomear(tipo === 'individual' ? preparo.individual : preparo.equipes, tipo),
       temas: preparo.temas, temasDaTurma: turma.filter((t) => preparo.temas.includes(t.id)).map(comoTema), dificuldades: preparo.dificuldades,
     }
+    const rodadas = preparo.modo === 'impostor' ? preparo.rodadasImpostor : preparo.rodadas
     if (preparo.modo === 'bomba') {
       setPartida(null)
       setBomba(novaBomba({ ...base, ...regrasDaBomba(base.participantes.length) }))
@@ -102,7 +103,7 @@ export function App() {
     }
     setBomba(null)
     setPartida({
-      ...base, modo: preparo.modo, semRegras: preparo.semRegras, rodadas: preparo.rodadas, duracao: duracaoDo(preparo.modo),
+      ...base, modo: preparo.modo, semRegras: preparo.semRegras, rodadas, duracao: duracaoDo(preparo.modo),
       vez: 0, placar: {}, pendente: null, historico: [],
     })
     setTela('vez')
