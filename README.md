@@ -2,7 +2,7 @@
 
 Jogo de festa: celular na testa, a turma dá as dicas. Funciona sem internet depois da primeira abertura.
 
-**Etapa atual: 2** (modos Clássico e Caos, 10 temas, placar e prêmios). Vence quem acerta mais palavras.
+Modos Clássico, Caos, Bomba, Impostor e Minha Turma. 10 temas com 100 palavras cada.
 
 ## Publicar no GitHub Pages (não precisa instalar nada)
 1. No repositório, abra **Settings > Pages**.

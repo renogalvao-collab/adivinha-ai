@@ -3,8 +3,8 @@
   "ordem": 4,
   "cor": "#0077B6",
   "palavras": {
-    "facil": ["Médico", "Professor", "Bombeiro", "Policial", "Cozinheiro", "Dentista", "Motorista", "Cantor", "Pintor", "Palhaço", "Piloto de avião", "Cabeleireiro", "Garçom", "Padeiro", "Jogador de futebol", "Carteiro", "Astronauta", "Veterinário", "Pescador", "Fotógrafo"],
-    "media": ["Eletricista", "Encanador", "Advogado", "Juiz", "Jornalista", "Arquiteto", "Mecânico", "Costureira", "Açougueiro", "Enfermeiro", "Porteiro", "Taxista", "Manicure", "Barbeiro", "Salva-vidas", "Detetive", "Engenheiro", "Tatuador", "Mágico", "Coveiro"],
-    "dificil": ["Dublador", "Leiloeiro", "Paleontólogo", "Cartunista", "Maquinista", "Ourives", "Sommelier", "Taxidermista", "Apicultor", "Sapateiro", "Dublê", "Maestro", "Meteorologista", "Influenciador", "Despachante", "Chaveiro", "Afinador de piano", "Cerimonialista", "Flanelinha", "Corretor de imóveis"]
+    "facil": ["Médico", "Professor", "Bombeiro", "Policial", "Cozinheiro", "Dentista", "Motorista", "Cantor", "Pintor", "Palhaço", "Piloto de avião", "Cabeleireiro", "Garçom", "Padeiro", "Jogador de futebol", "Carteiro", "Astronauta", "Veterinário", "Pescador", "Fotógrafo", "Ator", "Dançarino", "Modelo", "Vendedor", "Faxineiro", "Pedreiro", "Jardineiro", "Lixeiro", "Caminhoneiro", "Fazendeiro", "Soldado", "Secretária", "Babá", "Escritor"],
+    "media": ["Eletricista", "Encanador", "Advogado", "Juiz", "Jornalista", "Arquiteto", "Mecânico", "Costureira", "Açougueiro", "Enfermeiro", "Porteiro", "Taxista", "Manicure", "Barbeiro", "Salva-vidas", "Detetive", "Engenheiro", "Tatuador", "Mágico", "Coveiro", "Psicólogo", "Farmacêutico", "Nutricionista", "Personal trainer", "Marceneiro", "Aeromoça", "Delegado", "Contador", "Feirante", "Confeiteiro", "Maquiador", "Cientista", "Motoboy"],
+    "dificil": ["Dublador", "Leiloeiro", "Paleontólogo", "Cartunista", "Maquinista", "Ourives", "Sommelier", "Taxidermista", "Apicultor", "Sapateiro", "Dublê", "Maestro", "Meteorologista", "Influenciador", "Despachante", "Chaveiro", "Afinador de piano", "Cerimonialista", "Flanelinha", "Corretor de imóveis", "Arqueólogo", "Astrônomo", "Ventríloquo", "Trapezista", "Cartomante", "Vidraceiro", "Tradutor", "Perito criminal", "Sonoplasta", "Ferreiro", "Árbitro", "Estivador", "Mergulhador"]
   }
 }

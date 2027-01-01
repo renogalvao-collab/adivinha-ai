@@ -3,8 +3,8 @@
   "ordem": 10,
   "cor": "#1F3BFF",
   "palavras": {
-    "facil": ["Bola", "Sol", "Lua", "Casa", "Carro", "Bebê", "Peixe", "Flor", "Banana", "Avião", "Chuva", "Sorvete", "Boneca", "Pato", "Árvore", "Cama", "Sapato", "Estrela", "Bolo", "Balão"],
-    "media": ["Bicicleta", "Palhaço", "Dinossauro", "Escova de dentes", "Pipa", "Princesa", "Robô", "Bombeiro", "Arco-íris", "Piscina", "Trem", "Foguete", "Pirata", "Escola", "Mochila", "Fada", "Castelo", "Guarda-chuva", "Vovó", "Praia"],
-    "dificil": ["Pega-pega", "Esconde-esconde", "Amarelinha", "Papai Noel", "Coelho da Páscoa", "Monstro", "Sereia", "Astronauta", "Super-herói", "Quebra-cabeça", "Fantasma", "Vulcão", "Roda-gigante", "Escorregador", "Dentista", "Bola de sabão", "Festa junina", "Mágico", "Unicórnio", "Boneco de neve"]
+    "facil": ["Bola", "Sol", "Lua", "Casa", "Carro", "Bebê", "Peixe", "Flor", "Banana", "Avião", "Chuva", "Sorvete", "Boneca", "Pato", "Árvore", "Cama", "Sapato", "Estrela", "Bolo", "Balão", "Gato", "Cachorro", "Vaca", "Maçã", "Pão", "Leite", "Livro", "Chave", "Mão", "Olho", "Nariz", "Barco", "Ovo", "Cadeira"],
+    "media": ["Bicicleta", "Palhaço", "Dinossauro", "Escova de dentes", "Pipa", "Princesa", "Robô", "Bombeiro", "Arco-íris", "Piscina", "Trem", "Foguete", "Pirata", "Escola", "Mochila", "Fada", "Castelo", "Guarda-chuva", "Vovó", "Praia", "Tambor", "Violão", "Caminhão", "Helicóptero", "Pirulito", "Chupeta", "Balanço", "Coroa", "Dragão", "Bruxa", "Lápis de cor", "Pijama", "Óculos"],
+    "dificil": ["Pega-pega", "Esconde-esconde", "Amarelinha", "Papai Noel", "Coelho da Páscoa", "Monstro", "Sereia", "Astronauta", "Super-herói", "Quebra-cabeça", "Fantasma", "Vulcão", "Roda-gigante", "Escorregador", "Dentista", "Bola de sabão", "Festa junina", "Mágico", "Unicórnio", "Boneco de neve", "Cabra-cega", "Pular corda", "Dança das cadeiras", "Telefone sem fio", "Cabo de guerra", "Fada do dente", "Lobisomem", "Saci", "Curupira", "Carrossel", "Múmia", "Tesouro", "Pescaria"]
   }
 }

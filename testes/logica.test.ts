@@ -67,10 +67,10 @@ describe('sorteio', () => {
 })
 
 describe('temas', () => {
-  it.each(TEMAS)('$nome tem 60 palavras sem repetição', (t) => {
+  it.each(TEMAS)('$nome tem 100 palavras sem repetição', (t) => {
     const todas = DIFICULDADES.flatMap((d) => t.palavras[d.id])
-    expect(todas).toHaveLength(60)
-    expect(new Set(todas.map((p) => p.toLowerCase())).size).toBe(60)
+    expect(todas).toHaveLength(100)
+    expect(new Set(todas.map((p) => p.toLowerCase())).size).toBe(100)
   })
 })
 
@@ -208,7 +208,7 @@ describe('Minha Turma', () => {
   it('entra no sorteio em qualquer dificuldade e junto com outros temas', () => {
     expect(montarBaralho([comoTema(familia)], [])).toHaveLength(3)
     expect(montarBaralho([comoTema(familia)], ['dificil'])).toHaveLength(3)
-    expect(montarBaralho([comoTema(familia), TEMAS[0]], ['facil'])).toHaveLength(23)
+    expect(montarBaralho([comoTema(familia), TEMAS[0]], ['facil'])).toHaveLength(37)
   })
 })
 
