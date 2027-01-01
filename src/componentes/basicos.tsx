@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react'
-import { efeito, liberarSom } from '../aparelho/efeitos'
+import { efeito } from '../aparelho/efeitos'
 
 export function Botao({ children, onClick, tipo = 'principal', disabled }: { children: ReactNode; onClick: () => void; tipo?: 'principal' | 'leve'; disabled?: boolean }) {
   return (
-    <button type="button" className={`botao botao-${tipo}`} disabled={disabled} onClick={() => { liberarSom(); efeito('toque'); onClick() }}>
+    <button type="button" className={`botao botao-${tipo}`} disabled={disabled} onClick={() => { efeito('toque'); onClick() }}>
       {children}
     </button>
   )

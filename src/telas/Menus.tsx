@@ -7,6 +7,7 @@ import { contar, corrigir, palavras, type Registro } from '../logica/contagem'
 import { acabou, classificacao, daVez, rodadaAtual, type Modo, type Participante, type Partida } from '../logica/partida'
 import { minutosPrevistos, PAVIOS, pavioPara, VIDAS, vidasPara, type Pavio } from '../logica/bomba'
 import { MINIMO_IMPOSTOR, minutosImpostor } from '../logica/impostor'
+import { testarSom } from '../aparelho/efeitos'
 import { premiar } from '../logica/premios'
 import { REGRAS, regraPorId } from '../dados/regras'
 import { IconeRegra } from '../componentes/IconeRegra'
@@ -63,6 +64,18 @@ export function Tutorial({ aoFim }: { aoFim: () => void }) {
   )
 }
 
+function TesteDeSom() {
+  const [estado, setEstado] = useState<'' | 'tocou' | 'falhou'>('')
+  return (
+    <>
+      <Botao tipo="leve" onClick={() => void testarSom().then((ok) => setEstado(ok ? 'tocou' : 'falhou'))}>Testar som</Botao>
+      {estado && <p className="nota" role="status">{estado === 'tocou'
+        ? 'O jogo tocou três notas. Não ouviu? Aumente o volume agora, tire o celular do silencioso e veja se ele não está conectado a um fone ou caixa Bluetooth.'
+        : 'O celular bloqueou o som. Feche o jogo por completo, abra de novo e repita o teste.'}</p>}
+    </>
+  )
+}
+
 const NOMES_PAVIO: Record<Pavio, string> = { curto: 'Curto', medio: 'Médio', longo: 'Longo' }
 const faixa = (p: Pavio) => `entre ${PAVIOS[p][0]} e ${PAVIOS[p][1]} segundos`
 
@@ -91,6 +104,7 @@ export function AjustesTela({ ajustes, aoMudar, aoVoltar }: { ajustes: Ajustes; 
       <AjusteBomba ajustes={ajustes} aoMudar={aoMudar} />
       <p className="nota">Vale para a próxima partida. Uma partida já começada mantém o tempo dela.</p>
       <Escolha rotulo="Sons" opcoes={simNao} valor={ajustes.som ? 'sim' : 'nao'} aoMudar={(v) => aoMudar({ ...ajustes, som: v === 'sim' })} />
+      {ajustes.som && <TesteDeSom />}
       <Escolha rotulo="Vibração" opcoes={simNao} valor={ajustes.vibracao ? 'sim' : 'nao'} aoMudar={(v) => aoMudar({ ...ajustes, vibracao: v === 'sim' })} />
       {!('vibrate' in navigator) && <p className="nota">Este aparelho não vibra pelo navegador. O jogo usa som e cor.</p>}
       <Escolha rotulo="Como responder" opcoes={[{ id: 'inclinar', nome: 'Inclinar' }, { id: 'tocar', nome: 'Tocar na tela' }]} valor={ajustes.controle} aoMudar={(controle) => aoMudar({ ...ajustes, controle })} />
